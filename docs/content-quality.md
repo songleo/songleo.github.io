@@ -16,6 +16,7 @@ pnpm check:content
 - 启用搜索时要求搜索表单、Pagefind 脚本、索引分片和文章数匹配。分片验证使用 Pagefind 1.x 的压缩元数据格式，升级时需复核。
 - 站点地图必须与允许索引的页面一致。文章的 `lastmod` 取最近实质更新日期，没有更新则用发表日期。RSS 必须覆盖全部已发布文章，旧地址 `/feed.xml` 与 `/rss.xml` 内容一致。
 - `src/utils/legacyPosts.json` 中的额外历史地址按文章发布状态生成，并检查跳转目标、canonical 和 noindex。
+- `astro build --force` 会重新渲染文章，避免更新 Markdown 图片处理逻辑后仍沿用旧缓存。已生成 WebP 预览的文章图片必须包含对应的 `srcset`、`sizes` 和原图路径。
 - 所有生成页面的本地链接、资源路径及 html 片段，文件名按大小写匹配。
 - 实际加载的 HTTP 资源，包括图片、srcset、脚本、样式链接、iframe 和媒体地址。
 - 新标签页链接必须显式带 `rel="noopener noreferrer"`；站内导航默认同窗口。

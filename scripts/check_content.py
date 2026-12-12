@@ -111,6 +111,13 @@ def check(dist, exceptions):
         raise ValueError("No built homepage. Run pnpm build before check:content.")
     aliases = json.loads((ROOT / "src/utils/legacyPosts.json").read_text(encoding="utf-8"))
     findings = set(legacy_redirect_issues(pages, aliases))
+    # A warm Astro content cache can leave stale article markup even when
+    # the independent responsive image route produced the correct files.
+    previews = collections.defaultdict(set)
+    for filename in files:
+        match = re.fullmatch(r"responsive/([\w.-]+)-(\d+)\.webp", filename)
+        if match:
+            previews["/images/" + match[1]].add("/" + filename)
     titles = collections.defaultdict(list)
     for file, page in pages.items():
         route = "/" + file.removesuffix("index.html")
@@ -128,6 +135,12 @@ def check(dist, exceptions):
                 # Empty alt is legitimate only for explicitly decorative images.
                 if attrs.get("role") not in {"presentation", "none"} and attrs.get("aria-hidden") != "true":
                     findings.add(("missing-alt", file, attrs.get("src", "")))
+            if tag == "img" and file.startswith("posts/") and previews:
+                source = attrs.get("src") or ""
+                preview = previews.get(re.split("[?#]", source, 1)[0])
+                if preview and (not attrs.get("sizes") or attrs.get("data-original") != source or
+                                not preview.issubset(srcset_urls(attrs.get("srcset") or ""))):
+                    findings.add(("missing-responsive-image", file, source))
             refs = []
             if (tag == "meta" and attrs.get("property") == "og:image" and attrs.get("content")):
                 refs.append((attrs["content"], True))

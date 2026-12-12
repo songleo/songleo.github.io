@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "python scripts/check_public.py && astro check && astro build && pagefind --site dist",
+    "build": "python scripts/check_public.py && astro check && astro build --force && pagefind --site dist",
     "preview": "astro preview",
     "sync": "astro sync",
     "astro": "astro",

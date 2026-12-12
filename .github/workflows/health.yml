@@ -48,12 +48,14 @@ jobs:
           broken = [row for row in report["links"] if row["status"] == "not_found"
                     and row.get("confirmed_by") == "GET" and row["code"] in (404, 410)]
           if broken:
-              print(f"::warning title=Broken external links::{len(broken)} destinations returned 404 or 410 on GET. See the summary for source pages.", file=sys.stderr)
+              print(f"::warning title=Broken external links::GET requests returning 404 or 410: {len(broken)}. See the summary for source pages.", file=sys.stderr)
               print("\n### Confirmed 404 or 410\n")
           for row in broken:
               for entry in row["sources"]:
                   page = re.sub(r"[^a-zA-Z0-9./_-]", "", entry["source"])
-                  print(f"- {row['code']} in `{page}`, external link #{int(entry['occurrence'])}")
+                  detail = f"{int(row['code'])} in `{page}`, external link #{int(entry['occurrence'])}"
+                  print(f"- {detail}")
+                  print(detail, file=sys.stderr)
           PY
           exit "$result"
       - name: Highlight incomplete checks

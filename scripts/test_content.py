@@ -123,6 +123,21 @@ class ContentChecks(unittest.TestCase):
             [("invalid-url", "index.html", placeholder)], self.issues()
         )
 
+    def test_generated_previews_must_be_used_by_the_article(self):
+        self.write("images/photo.png", "full")
+        self.write("responsive/photo.png-768.webp", "small")
+        self.write("responsive/photo.png-1472.webp", "large")
+        post = "posts/demo/index.html"
+        original = '<img src="/images/photo.png" alt="photo"'
+        self.write(post, original + ">")
+        self.assertEqual([("missing-responsive-image", post, "/images/photo.png")], self.issues())
+        image = original + ' sizes="100vw" data-original="/images/photo.png"'
+        self.write(post, image + ' srcset="/responsive/photo.png-768.webp 768w">')
+        self.assertEqual(1, len(self.issues()))
+        self.write(post, image + ' srcset="/responsive/photo.png-768.webp 768w, '
+                                 '/responsive/photo.png-1472.webp 1472w">')
+        self.assertEqual([], self.issues())
+
     def test_duplicate_open_graph_type_is_rejected(self):
         self.write("index.html", '''
             <meta property="og:type" content="website">
