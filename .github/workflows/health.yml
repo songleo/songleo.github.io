@@ -1,0 +1,46 @@
+name: Weekly blog checks
+on:
+  schedule:
+    - cron: "17 22 * * 0" # Monday 06:17 in Shanghai
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-blog-checks
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Mobile Lighthouse scores
+        run: pnpm check:lighthouse | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - name: Check external links without publishing destinations
+        if: ${{ !cancelled() && hashFiles('dist/index.html') != '' }}
+        shell: bash
+        run: |
+          pnpm check:links | tee -a "$GITHUB_STEP_SUMMARY"
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, re
+          from pathlib import Path
+          rows = json.loads(Path(".external-links.json").read_text())["links"]
+          for row in rows:
+              if row["status"] == "not_found":
+                  for entry in row["sources"]:
+                      page = re.sub(r"[^a-zA-Z0-9./_-]", "", entry["source"])
+                      print(f"- {row['code']} in `{page}`, external link #{entry['occurrence']}")
+          PY
