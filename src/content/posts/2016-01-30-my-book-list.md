@@ -1,6 +1,6 @@
 ---
 title: "我的书单"
-description: "弗洛伊德与为什么鸭 2026-01-18"
+description: "按年份整理我读过的书，记录阅读日期和部分在线版本，涵盖编程、计算机科学、心理学与个人成长。"
 pubDatetime: 2016-01-30T15:40:31+08:00
 tags: ["读书", "个人成长"]
 ---
@@ -721,7 +721,7 @@ tags: ["读书", "个人成长"]
 
 - [the way to go （中文版）](https://github.com/unknwon/the-way-to-go_ZH_CN/blob/master/eBook/directory.md)
 
-- [a tour of go (中文版）](https://tour.go-zh.org/welcome/1)
+- a tour of go（[中文版](https://tour.go-zh.org/) · [英文原版](https://go.dev/tour/welcome/1)）
 
 - 写给大家看的设计书（第4版）
 
