@@ -1,6 +1,6 @@
 ---
 title: "python技巧分享（四）"
-description: "这是一个系列文章，主要分享python的使用建议和技巧，每次分享3点，希望你能有所收获。"
+description: "用 __repr__ 打印更易读的对象，把对象属性转成 json 字符串，再按多个属性给对象列表排序。"
 pubDatetime: 2018-01-30T00:05:01+08:00
 tags: ["python", "开发", "最佳实践"]
 ---

@@ -6,7 +6,6 @@ import LinkButton from "@/components/LinkButton.astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
-import { getAssetPath } from "@/utils/withBase";
 
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
@@ -14,7 +13,8 @@ const t = useTranslations(locale);
 
 <Layout
   title={`${t.notFound.title} | ${config.site.title}`}
-  canonicalURL={new URL(getAssetPath("404.html"), Astro.site).href}
+  description={t.notFound.message}
+  noindex
 >
   <Header />
 

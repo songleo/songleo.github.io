@@ -83,7 +83,7 @@ function runScript(environment, path) {
   const { outputText } = ts.transpileModule(source, {
     compilerOptions: {
       target: ts.ScriptTarget.ES2022,
-      module: ts.ModuleKind.None,
+      module: ts.ModuleKind.ESNext,
     },
   });
   vm.runInContext(outputText, environment.context);
@@ -300,12 +300,9 @@ test("inline and interactive theme initialization reject invalid stored values",
 
 test("copy buttons report success and permission failures without unhandled rejections", async () => {
   const source = readFileSync(
-    new URL("../src/pages/posts/[...slug]/index.astro", import.meta.url),
+    new URL("../src/scripts/article.js", import.meta.url),
     "utf8"
   );
-  const start = source.indexOf("  function attachCopyButtons()");
-  const end = source.indexOf("  attachCopyButtons();", start);
-  assert.ok(start >= 0 && end > start);
   for (const rejected of [false, true]) {
     const copied = [];
     const timers = [];
@@ -320,8 +317,10 @@ test("copy buttons report success and permission failures without unhandled reje
       parentNode: { insertBefore() {} },
     };
     const context = vm.createContext({
-      document: {
-        querySelectorAll: () => [block],
+      document: Object.assign(new EventTarget(), {
+        getElementById: () => ({ querySelector: () => null }),
+        querySelectorAll: selector =>
+          selector === "#article pre" ? [block] : [],
         createElement: () => ({
           style: {},
           setAttribute() {},
@@ -330,8 +329,7 @@ test("copy buttons report success and permission failures without unhandled reje
             this[name] = callback;
           },
         }),
-      },
-      getComputedStyle: () => ({ getPropertyValue: () => "" }),
+      }),
       navigator: {
         clipboard: {
           async writeText(text) {
@@ -342,10 +340,8 @@ test("copy buttons report success and permission failures without unhandled reje
       },
       setTimeout: callback => timers.push(callback),
     });
-    vm.runInContext(
-      source.slice(start, end) + "attachCopyButtons(); attachCopyButtons();",
-      context
-    );
+    vm.runInContext(source, context);
+    context.document.dispatchEvent(new Event("astro:after-swap"));
     assert.equal(buttons.length, 1);
     const button = buttons[0];
     await button.click();

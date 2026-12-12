@@ -1,6 +1,6 @@
 ---
 title: "inno setup功能函数合集"
-description: "1 检测系统是否win7"
+description: "整理了 9 个 inno setup 安装脚本常用函数，包括检测端口占用、判断静默安装、修改环境变量和配置文件。"
 pubDatetime: 2016-01-10T09:11:31+08:00
 tags: ["windows", "开发"]
 ---

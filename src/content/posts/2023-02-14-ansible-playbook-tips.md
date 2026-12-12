@@ -1,6 +1,6 @@
 ---
 title: "ansible playbook使用tips"
-description: "playbook中定义变量"
+description: "结合例子整理 ansible playbook 中的变量、循环和 handler，记录语法检查、试运行和使用 ansible-navigator 的方法。"
 pubDatetime: 2023-02-14T00:12:05+08:00
 tags: ["ansible", "自动化", "最佳实践"]
 ---

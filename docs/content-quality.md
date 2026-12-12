@@ -11,6 +11,8 @@ pnpm check:content
 
 检查范围：
 
+- 站点地图必须与允许索引的页面一致，RSS 必须覆盖全部已发布文章，旧地址 `/feed.xml` 与 `/rss.xml` 内容一致。
+- `src/utils/legacyPosts.json` 中的额外历史地址按文章发布状态生成，并检查跳转目标、canonical 和 noindex。
 - 所有生成页面的本地链接、资源路径及 html 片段，文件名按大小写匹配。
 - 实际加载的 HTTP 资源，包括图片、srcset、脚本、样式链接、iframe 和媒体地址。
 - 新标签页链接必须显式带 `rel="noopener noreferrer"`；站内导航默认同窗口。

@@ -1,6 +1,6 @@
 ---
 title: "chatgpt小贴士（九）"
-description: "这是一个系列文章，主要分享我最近使用 chatgpt 过程中的一些小技巧，每次分享 3 点，希望你能有所收获。"
+description: "每次用完 skill 后让 chatgpt 提出改进建议，结合日常工作探索可用功能，再定期整理已安装的 skill、插件和 mcp。"
 pubDatetime: 2026-09-09T00:12:05+08:00
 tags: ["chatgpt", "codex", "tips"]
 ---

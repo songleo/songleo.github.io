@@ -1,6 +1,6 @@
 ---
 title: "nodeport方式访问ocp应用"
-description: "nodeport方式访问ocp应用"
+description: "在 openshift 中创建项目并部署应用，把 service 类型改为 NodePort，再通过节点 ip 和端口验证访问。"
 pubDatetime: 2020-03-10T12:12:05+08:00
 tags: ["kubernetes", "openshift", "云原生"]
 ---

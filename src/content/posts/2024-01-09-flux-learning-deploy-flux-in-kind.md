@@ -1,6 +1,6 @@
 ---
 title: "flux学习之在kind中部署flux"
-description: "kubectl kind v0.20.0 docker flux version 2.2.2 $GITHUBUSER $GITHUBTOKEN"
+description: "用 kind 创建本地 kubernetes 集群，部署 ingress-nginx 和 flux，再通过 GitRepository 和 Kustomization 部署示例应用。"
 pubDatetime: 2024-01-09T00:12:05+08:00
 tags: ["kubernetes", "flux", "部署", "学习笔记"]
 ---

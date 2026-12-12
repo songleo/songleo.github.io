@@ -37,7 +37,6 @@ pnpm preview
 | `astro-paper.config.ts`                          | 站点信息、分页、功能和社交链接                |
 | `astro.config.ts`                                | 构建、markdown 和集成配置                     |
 | `public/`                                        | 原样发布的图片、`CNAME` 等静态文件            |
-| `_posts/`                                        | 旧 jekyll 文章档案，不用于日常编辑            |
 
 文章示例：
 
@@ -74,4 +73,4 @@ draft: true
 - **旧文章链接 404**：检查旧日期路径与文章文件名的对应关系；保留兼容路由，不靠重跑迁移脚本修复。
 - **https 教学代码缺少证书**：按 [示例说明](src/https/README.md) 本地生成。历史密钥已公开，不应复用。
 
-迁移前站点保存在 `jekyll-before-astro-paper-current-20260904` tag，仅供历史恢复参考。
+可在迁移前的提交 [d3eaf117](https://github.com/songleo/songleo.github.io/tree/d3eaf117b1b0a480788f9ad1de7d7a01d8ee1f22) 查阅旧站和 `_posts/`。旧订阅地址 `/feed.xml` 与 `/rss.xml` 提供相同内容。

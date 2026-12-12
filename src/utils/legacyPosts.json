@@ -1,0 +1,22 @@
+{
+  "2016-02-13-ten-years-about-job": ["/2016/02/12/ten-years-about-job/"],
+  "2016-02-19-share-good-software": ["/2016/02/18/share-good-software/"],
+  "2016-03-11-python-i18n": ["/2016/03/10/python-i18n/"],
+  "2016-03-27-go-common-mistake": ["/2016/03/26/go-common-mistake/"],
+  "2016-06-30-about-layer": ["/2016/06/29/about-layer/"],
+  "2018-05-12-breadth-first-search-in-golang": [
+    "/2018/05/15/breadth-first-search-in-golang/"
+  ],
+  "2020-03-14-install-mongodb-on-rhels7": [
+    "/2020/03/13/install-mongodb-on-rhels7/"
+  ],
+  "2022-07-02-home-runbook": ["/2022/07/01/home-runbook/"],
+  "2024-06-18-ansible-saas-tips": ["/2024/06/16/ansible-saas-tips/"],
+  "2026-01-16-use-external-secrets-to-get-secrets-from-aws-secret-mgr": [
+    "/2026/01/15/use-external-secrets-to-get-secrets-from-aws-secret-mgr/"
+  ],
+  "2026-08-24-chatgpt-tips-3": [
+    "/2026/08/25/chatgpt-tips-3/",
+    "/posts/2026-08-25-chatgpt-tips-3/"
+  ]
+}

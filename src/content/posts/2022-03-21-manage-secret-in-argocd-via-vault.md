@@ -1,6 +1,6 @@
 ---
 title: "在argocd中使用vault管理secret"
-description: "secret如下："
+description: "在 argocd 中安装 vault 插件，git 仓库里只保留占位符，部署时从 vault 读取实际的 secret 内容并验证结果。"
 pubDatetime: 2022-03-21T00:12:05+08:00
 tags: ["argocd", "vault", "安全"]
 ---

@@ -1,6 +1,6 @@
 ---
 title: "vector使用tips"
-description: "收集指定的pod日志"
+description: "用 vector 收集和过滤指定 pod 的日志，解析键值对，将日志转换为指标后通过 prometheus remote write 转发。"
 pubDatetime: 2022-01-21T00:12:05+08:00
 tags: ["vector", "最佳实践"]
 ---

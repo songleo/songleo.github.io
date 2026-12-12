@@ -1,6 +1,6 @@
 ---
 title: "cka练习（四）"
-description: "cka练习（四）"
+description: "练习筛选 pod 日志、创建和挂载 pvc、修改存储容量以及创建 pv。"
 pubDatetime: 2021-11-27T12:12:05+08:00
 tags: ["kubernetes", "cka", "考试认证"]
 ---

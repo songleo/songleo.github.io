@@ -1,6 +1,6 @@
 ---
 title: "flux学习之gitrepository spec"
-description: "git repo的url。"
+description: "整理 flux 的 GitRepository 配置字段，说明如何指定分支或标签、引用凭证、设置检查间隔和验证签名。"
 pubDatetime: 2024-01-13T00:12:05+08:00
 tags: ["flux", "学习笔记"]
 ---

@@ -12,15 +12,26 @@ import {
   transformerNotationWordHighlight,
 } from "@shikijs/transformers";
 import { transformerFileName } from "./src/utils/transformers/fileName";
+import { rehypePublicImages } from "./src/utils/transformers/publicImages";
+import legacyPosts from "./src/utils/legacyPosts.json";
 import config from "./astro-paper.config";
+
+const legacyPaths = new Set(Object.values(legacyPosts).flat());
 
 export default defineConfig({
   site: config.site.url,
   integrations: [
     mdx(),
     sitemap({
-      filter: page =>
-        config.features?.showArchives !== false || !page.endsWith("/archives/"),
+      filter(page) {
+        const path = new URL(page).pathname.replace(/\/$/, "");
+        // Legacy Jekyll URLs render noindex HTML redirects on GitHub Pages.
+        if (/^\/\d{4}\/\d{2}\/\d{2}\//.test(path)) return false;
+        if (legacyPaths.has(`${path}/`)) return false;
+        if (path === "/search" || path === "/404" || path === "/404.html")
+          return false;
+        return path !== "/archives" || config.features?.showArchives !== false;
+      },
     }),
   ],
   i18n: {
@@ -36,7 +47,7 @@ export default defineConfig({
         remarkToc,
         [remarkCollapse, { test: "Table of contents" }],
       ],
-      rehypePlugins: [rehypeCallouts],
+      rehypePlugins: [rehypeCallouts, rehypePublicImages],
     }),
     shikiConfig: {
       themes: { light: "min-light", dark: "night-owl" },

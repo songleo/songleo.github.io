@@ -1,6 +1,6 @@
 ---
 title: "go常见错误总结"
-description: "最近为了学习go语言，花了点时间翻译《the way to go》这本书相关章节："
+description: "翻译《the way to go》时记下的一些常见错误，看看短变量声明为什么会遮蔽外层变量，以及用 defer 关闭文件时要注意什么。"
 pubDatetime: 2016-03-26T23:11:32+08:00
 tags: ["golang", "故障排查", "最佳实践"]
 ---

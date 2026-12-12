@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import test from "node:test";
 import ts from "typescript";
+import { rehypePublicImages } from "../src/utils/transformers/publicImages.js";
 
 const require = createRequire(import.meta.url);
 const config = { site: { lang: "zh-cn" }, posts: { scheduledPostMargin: 0 } };
@@ -45,19 +46,19 @@ test("archive grouping uses publication timezone at month and year boundaries", 
   const { getArchiveDate } = loadUtility("getArchiveDate");
   assert.deepEqual(
     getArchiveDate(new Date("2018-03-01T00:05:00+08:00"), "Asia/Shanghai"),
-    { year: 2018, month: 3 }
+    { year: 2018, month: 3, day: 1 }
   );
   assert.deepEqual(
     getArchiveDate(new Date("2026-01-01T00:05:00+08:00"), "Asia/Shanghai"),
-    { year: 2026, month: 1 }
+    { year: 2026, month: 1, day: 1 }
   );
   assert.deepEqual(
     getArchiveDate(new Date("2026-01-01T00:05:00+08:00"), "UTC"),
-    { year: 2025, month: 12 }
+    { year: 2025, month: 12, day: 31 }
   );
   assert.deepEqual(
     getArchiveDate(new Date("2026-03-01T04:00:00Z"), "America/New_York"),
-    { year: 2026, month: 2 }
+    { year: 2026, month: 2, day: 28 }
   );
 });
 
@@ -69,7 +70,7 @@ test("archive grouping is independent of the build machine timezone", () => {
       process.env.TZ = timezone;
       assert.deepEqual(
         getArchiveDate(new Date("2026-09-01T00:12:05+08:00"), "Asia/Shanghai"),
-        { year: 2026, month: 9 }
+        { year: 2026, month: 9, day: 1 }
       );
     }
   } finally {
@@ -167,4 +168,42 @@ test("failed storage writes do not restore an older stored return URL", () => {
   };
   env.rememberBackUrl("/blog/posts/4/");
   assert.equal(env.readBackUrl(), "https://example.com/blog/posts/4/");
+});
+
+test("Markdown images reserve local space and defer later images", async () => {
+  const animated = { src: "/images/listary_demo.gif?raw=true" };
+  const remote = { src: "https://example.org/image.png" };
+  const custom = {
+    src: "/images/custom.png",
+    width: 30,
+    height: 20,
+    loading: "eager",
+  };
+  const images = [animated, remote, custom].map(properties => ({
+    tagName: "img",
+    properties,
+  }));
+  await rehypePublicImages()({
+    children: [{ tagName: "p", children: images }],
+  });
+  assert.equal(animated.src, "/images/listary_demo.gif?raw=true");
+  assert.equal(animated.width, 600);
+  assert.equal(animated.height, 449);
+  assert.equal(animated.decoding, "async");
+  assert.equal(animated.loading, undefined);
+  assert.equal(remote.width, undefined);
+  assert.equal(remote.loading, "lazy");
+  assert.equal(custom.width, 30);
+  assert.equal(custom.height, 20);
+  assert.equal(custom.loading, "eager");
+});
+
+test("related links rank shared topics, ignore generic matches and skip adjacent posts", () => {
+  const { getRelatedPosts } = loadUtility("getRelatedPosts");
+  const posts = [
+    ["python"], ["shell", "学习笔记"], ["python", "学习笔记"], ["python"],
+    ["python", "学习笔记"], ["python"], ["python", "学习笔记"], ["python"],
+  ].map((tags, id) => ({ id, data: { tags, title: String(id) } }));
+  assert.deepEqual(getRelatedPosts(posts, 4).map(p => p.id), [2, 6, 0]);
+  assert.deepEqual(getRelatedPosts(posts, 1), []);
 });

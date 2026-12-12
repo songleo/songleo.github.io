@@ -1,6 +1,6 @@
 ---
 title: "mysql学习"
-description: "mysql学习"
+description: "用 docker 启动 mysql，连接数据库，练习建库、建表、添加主键和插入数据。"
 pubDatetime: 2024-01-03T00:12:05+08:00
 tags: ["数据库", "学习笔记"]
 ---

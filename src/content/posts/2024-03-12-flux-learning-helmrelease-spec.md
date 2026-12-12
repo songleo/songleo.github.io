@@ -1,6 +1,6 @@
 ---
 title: "flux学习之helmrelease spec"
-description: "定义需要安装的chart。"
+description: "整理 flux 的 HelmRelease 配置字段，说明如何指定 chart、目标命名空间、资源依赖、同步间隔和超时时间。"
 pubDatetime: 2024-03-12T00:12:05+08:00
 tags: ["flux", "helm", "学习笔记"]
 ---

@@ -1,6 +1,6 @@
 ---
 title: "aws waf tips"
-description: "aws waf tips"
+description: "使用 aws cli 创建、查询和删除 waf web acl，记录相关的权限配置命令。"
 pubDatetime: 2024-06-16T00:12:05+08:00
 tags: ["aws", "最佳实践"]
 ---

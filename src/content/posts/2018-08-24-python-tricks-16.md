@@ -1,6 +1,6 @@
 ---
 title: "python技巧分享（十六）"
-description: "这是一个系列文章，主要分享python的使用建议和技巧，每次分享3点，希望你能有所收获。"
+description: "给加法函数编写多组单元测试，用 ConfigParser 分段读取配置文件，再比较类方法、静态方法和实例方法的调用方式。"
 pubDatetime: 2018-08-24T00:12:05+08:00
 tags: ["python", "开发", "最佳实践"]
 ---

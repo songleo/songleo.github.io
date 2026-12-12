@@ -1,6 +1,6 @@
 ---
 title: "cert-manager签发证书"
-description: "ca的创建参考："
+description: "用 cert-manager 创建 ClusterIssuer 和 Certificate，查看签发的证书如何保存在 secret 中，并在 ingress 中使用。"
 pubDatetime: 2021-12-27T00:12:05+08:00
 tags: ["cert-manager", "安全"]
 ---

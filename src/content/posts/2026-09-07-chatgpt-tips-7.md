@@ -1,6 +1,6 @@
 ---
 title: "chatgpt小贴士（七）"
-description: "这是一个系列文章，主要分享我最近使用 chatgpt 过程中的一些小技巧，每次分享 3 点，希望你能有所收获。"
+description: "用 git worktree 隔离并行任务，定期更新 AGENTS.md 里的项目规则，提供环境信息时让工具调用本地已有凭据。"
 pubDatetime: 2026-09-07T00:12:05+08:00
 tags: ["chatgpt", "codex", "tips"]
 ---

@@ -1,6 +1,6 @@
 ---
 title: "python技巧分享（十一）"
-description: "这是一个系列文章，主要分享python的使用建议和技巧，每次分享3点，希望你能有所收获。"
+description: "遍历列表时怎样每次取两个元素，或同时取索引和值？再看看 shlex.split 如何保留引号里的空格。"
 pubDatetime: 2018-06-14T00:05:00+08:00
 tags: ["python", "开发", "最佳实践"]
 ---

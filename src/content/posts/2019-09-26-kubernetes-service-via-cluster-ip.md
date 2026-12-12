@@ -1,6 +1,6 @@
 ---
 title: "kubernetes service之cluster ip"
-description: "deployment和service定义如下："
+description: "部署返回主机名的示例应用，反复访问 service 的 cluster ip，结合 endpoints 看请求分发到了哪些 pod。"
 pubDatetime: 2019-09-26T00:12:05+08:00
 tags: ["kubernetes", "云原生"]
 ---

@@ -3,6 +3,7 @@
 import argparse
 import collections
 import json
+import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
@@ -74,13 +75,40 @@ class Page(HTMLParser):
             self.title += data
 
 
+def legacy_redirect_issues(pages, aliases):
+    """Legacy redirects must match their published article, even without inbound links."""
+    for post_id, paths in aliases.items():
+        destination = f"/posts/{post_id}"
+        published = f"posts/{post_id}/index.html" in pages
+        for path in paths:
+            file = path.strip("/") + "/index.html"
+            page = pages.get(file)
+            if not published:
+                if page is not None:
+                    yield ("orphan-redirect", file, destination)
+                continue
+            if page is None:
+                yield ("missing-redirect", file, destination)
+                continue
+            refresh = [attrs.get("content", "").rstrip("/") for tag, attrs in page.elements
+                       if tag == "meta" and attrs.get("http-equiv") == "refresh"]
+            canonical = [attrs.get("href", "").rstrip("/") for tag, attrs in page.elements
+                         if tag == "link" and attrs.get("rel") == "canonical"]
+            noindex = any(tag == "meta" and attrs.get("name") == "robots"
+                          and attrs.get("content") == "noindex" for tag, attrs in page.elements)
+            if (refresh != [f"0;url={destination}"] or
+                    canonical != [urljoin(SITE, destination)] or not noindex):
+                yield ("invalid-redirect", file, destination)
+
+
 def check(dist, exceptions):
     # POSIX relative strings enforce Linux filename case even when run on Windows.
     files = {p.relative_to(dist).as_posix() for p in dist.rglob("*") if p.is_file()}
     pages = {f: Page((dist / f).read_text(encoding="utf-8")) for f in sorted(files) if f.endswith(".html")}
     if "index.html" not in pages:
         raise ValueError("No built homepage. Run pnpm build before check:content.")
-    findings = set()
+    aliases = json.loads((ROOT / "src/utils/legacyPosts.json").read_text(encoding="utf-8"))
+    findings = set(legacy_redirect_issues(pages, aliases))
     titles = collections.defaultdict(list)
     for file, page in pages.items():
         route = "/" + file.removesuffix("index.html")
@@ -148,6 +176,33 @@ def check(dist, exceptions):
     return pages, findings, unexpected, stale
 
 
+def check_discovery(dist, pages):
+    """Compare generated XML with published HTML, without network access."""
+    indexable, articles = set(), set()
+    for file, page in pages.items():
+        if any(tag == "meta" and attrs.get("name") == "robots" and
+               "noindex" in attrs.get("content", "") for tag, attrs in page.elements):
+            continue
+        route = SITE + file.removesuffix("index.html")
+        indexable.add(route)
+        if any(tag == "meta" and attrs.get("property") == "og:type" and
+               attrs.get("content") == "article" for tag, attrs in page.elements):
+            articles.add(route)
+
+    sitemap = [unquote(loc.text or "") for path in dist.glob("sitemap-[0-9]*.xml")
+               for loc in ET.parse(path).findall("./{*}url/{*}loc")]
+    feed = [unquote(item.findtext("link") or "")
+            for item in ET.parse(dist / "rss.xml").findall("./channel/item")]
+    for label, expected, entries in (("sitemap", indexable, sitemap), ("rss", articles, feed)):
+        actual = set(entries)
+        if actual != expected or len(actual) != len(entries):
+            raise ValueError(f"{label}: missing {sorted(expected - actual)}, "
+                             f"unexpected {sorted(actual - expected)}, "
+                             f"duplicates {len(entries) - len(actual)}")
+    if (dist / "rss.xml").read_bytes() != (dist / "feed.xml").read_bytes():
+        raise ValueError("Legacy feed.xml differs from rss.xml")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dist", type=Path, default=ROOT / "dist")
@@ -156,7 +211,8 @@ def main():
     try:
         exceptions = json.loads(args.exceptions.read_text(encoding="utf-8"))
         pages, findings, unexpected, stale = check(args.dist, exceptions)
-    except (ValueError, OSError) as error:
+        check_discovery(args.dist, pages)
+    except (ValueError, OSError, ET.ParseError) as error:
         print(f"ERROR: {error}")
         return 1
     for kind, file, value in unexpected:

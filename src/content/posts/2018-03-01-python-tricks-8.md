@@ -1,6 +1,6 @@
 ---
 title: "python技巧分享（八）"
-description: "这是一个系列文章，主要分享python的使用建议和技巧，每次分享3点，希望你能有所收获。"
+description: "用 pip 安装指定版本的包，通过 python -m 运行 timeit 模块，以及如何用一条命令启动临时文件服务器。"
 pubDatetime: 2018-03-01T00:05:00+08:00
 tags: ["python", "开发", "最佳实践"]
 ---

@@ -1,6 +1,6 @@
 ---
 title: "chatgpt小贴士（六）"
-description: "这是一个系列文章，主要分享我最近使用 chatgpt 过程中的一些小技巧，每次分享 3 点，希望你能有所收获。"
+description: "让 chatgpt 复盘我的工作方式，逐项检查模型、权限和记忆等设置，再让多个 sub-agent 从不同角色的角度检查同一套方案。"
 pubDatetime: 2026-09-01T00:12:05+08:00
 tags: ["chatgpt", "codex", "tips"]
 ---

@@ -1,6 +1,6 @@
 ---
 title: "prometheus remote write filter"
-description: "以下代码是我参考prometheus官方给出的remote write adapter修改的："
+description: "通过 write_relabel_configs 筛选要远程写入的 prometheus 指标，并给发送的数据添加自定义标签。"
 pubDatetime: 2020-06-29T12:12:05+08:00
 tags: ["prometheus", "可观测性"]
 ---

@@ -17,6 +17,7 @@ export interface UIStrings {
     backToTop: string;
     goBack: string;
     editPage: string;
+    relatedPosts: string;
     previousPost: string;
     nextPost: string;
   };
@@ -52,6 +53,9 @@ export interface UIStrings {
     searchDesc: string;
   };
   a11y: {
+    mainNavigation: string;
+    breadcrumb: string;
+    pagination: string;
     skipToContent: string;
     openMenu: string;
     closeMenu: string;

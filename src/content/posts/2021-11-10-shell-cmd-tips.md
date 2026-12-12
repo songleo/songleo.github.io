@@ -1,6 +1,6 @@
 ---
 title: "shell命令tips"
-description: "命令查找"
+description: "整理常用的 shell 命令和脚本技巧，包括检查变量、遇错退出、调试脚本和查找占用端口的进程。"
 pubDatetime: 2021-11-10T00:12:05+08:00
 tags: ["shell", "最佳实践", "工具"]
 ---

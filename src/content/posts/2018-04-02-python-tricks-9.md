@@ -1,6 +1,6 @@
 ---
 title: "python技巧分享（九）"
-description: "这是一个系列文章，主要分享python的使用建议和技巧，每次分享3点，希望你能有所收获。"
+description: "用 with 自动关闭文件，用 OrderedDict 记录插入顺序，再借助字典模拟 switch 语句。"
 pubDatetime: 2018-04-02T00:05:01+08:00
 tags: ["python", "开发", "最佳实践"]
 ---

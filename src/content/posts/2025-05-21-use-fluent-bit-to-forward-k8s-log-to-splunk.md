@@ -1,6 +1,6 @@
 ---
 title: "使用fluent-bit将k8s日志转发到splunk"
-description: "使用fluent-bit将k8s日志转发到splunk"
+description: "用 helm 安装 fluent-bit，配置日志输入、过滤和输出，将 kubernetes 容器日志转发到 splunk。"
 pubDatetime: 2025-05-21T00:12:05+08:00
 tags: ["kubernetes", "日志"]
 ---

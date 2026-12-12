@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from check_content import check, srcset_urls
+from check_content import Page, check, check_discovery, legacy_redirect_issues, srcset_urls
 
 
 class ContentChecks(unittest.TestCase):
@@ -146,6 +146,45 @@ class ContentChecks(unittest.TestCase):
         self.write("index.html", '<a href="http://localhost:9000/">New example</a>')
         self.assertEqual(1, len(check(self.dist, [entry])[2]))
         self.assertEqual(1, len(check(self.dist, [entry])[3]))
+
+    def test_legacy_aliases_follow_published_articles(self):
+        aliases = {"new": ["/2016/03/10/old/", "/posts/old/"]}
+        redirect = Page("""
+            <meta http-equiv="refresh" content="0;url=/posts/new">
+            <meta name="robots" content="noindex">
+            <link rel="canonical" href="https://reborncodinglife.com/posts/new/">
+        """)
+        pages = {"posts/new/index.html": Page(""), "2016/03/10/old/index.html": redirect}
+        self.assertEqual([("missing-redirect", "posts/old/index.html", "/posts/new")],
+                         list(legacy_redirect_issues(pages, aliases)))
+        pages["posts/old/index.html"] = redirect
+        self.assertEqual([], list(legacy_redirect_issues(pages, aliases)))
+        pages["posts/old/index.html"] = Page('<meta http-equiv="refresh" content="0;url=/wrong/">')
+        self.assertEqual([("invalid-redirect", "posts/old/index.html", "/posts/new")],
+                         list(legacy_redirect_issues(pages, aliases)))
+        del pages["posts/new/index.html"]
+        self.assertEqual(["orphan-redirect", "orphan-redirect"],
+                         [i[0] for i in legacy_redirect_issues(pages, aliases)])
+        self.assertEqual([], list(legacy_redirect_issues({}, aliases)))
+
+    def test_discovery_excludes_redirects_and_preserves_feed(self):
+        pages = {"index.html": Page("<title>Home</title>"),
+                 "old/index.html": Page('<meta name="robots" content="noindex">'),
+                 "posts/a/index.html": Page('<meta property="og:type" content="article">')}
+        sitemap = """<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+          <url><loc>https://reborncodinglife.com/</loc></url>
+          <url><loc>https://reborncodinglife.com/posts/a/</loc></url></urlset>"""
+        feed = "<rss><channel><item><link>https://reborncodinglife.com/posts/a/</link></item></channel></rss>"
+        self.write("sitemap-0.xml", sitemap)
+        self.write("rss.xml", feed)
+        self.write("feed.xml", feed)
+        check_discovery(self.dist, pages)
+        self.write("feed.xml", "<rss/>")
+        with self.assertRaisesRegex(ValueError, "Legacy feed"):
+            check_discovery(self.dist, pages)
+        self.write("sitemap-0.xml", sitemap.replace("posts/a", "old"))
+        with self.assertRaisesRegex(ValueError, "sitemap"):
+            check_discovery(self.dist, pages)
 
     def test_missing_build_and_empty_reason_fail(self):
         (self.dist / "index.html").unlink()

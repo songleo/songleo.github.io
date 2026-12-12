@@ -1,6 +1,6 @@
 ---
 title: "ansible saas tips"
-description: "ansible saas tips"
+description: "整理 ansible saas 集群的创建、查询、登录和删除命令，以及开启和关闭 waf 日志的方法。"
 pubDatetime: 2024-06-16T00:12:05+08:00
 tags: ["ansible", "自动化", "最佳实践"]
 ---

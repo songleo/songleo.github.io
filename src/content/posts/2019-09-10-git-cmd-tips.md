@@ -1,6 +1,6 @@
 ---
 title: "git命令tips"
-description: "和上游同步"
+description: "记录日常用到的 git 命令，包括同步上游仓库、基于 tag 创建分支、撤销提交和接着别人的 pr 做修改。"
 pubDatetime: 2019-09-10T00:12:05+08:00
 tags: ["git", "最佳实践", "工具"]
 ---

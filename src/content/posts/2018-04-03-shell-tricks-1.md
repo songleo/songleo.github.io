@@ -1,6 +1,6 @@
 ---
 title: "shell技巧分享（一）"
-description: "这是一个系列文章，主要分享shell（部分功能仅适用于bash）的使用建议和技巧，每次分享3点，希望你能有所收获。"
+description: "用 sed 替换文件中的字符串，按 Alt+. 复用上一条命令的最后一个参数，再用 alias 把 ls 和 grep 合成一条命令。"
 pubDatetime: 2018-04-03T00:05:01+08:00
 tags: ["shell", "运维", "最佳实践"]
 ---

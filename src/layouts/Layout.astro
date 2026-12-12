@@ -7,23 +7,43 @@ import "@/styles/global.css";
 
 type Props = {
   title?: string;
+  author?: string;
   description?: string;
   ogImage?: string;
   ogType?: "website" | "article";
   canonicalURL?: string;
+  noindex?: boolean;
 };
 
 const { site } = config;
 
 const {
   title = site.title,
+  author = site.author,
   description = site.description,
   ogImage = resolveDefaultOgImagePath(config),
   ogType = "website",
-  canonicalURL = new URL(Astro.url.pathname, Astro.site).href,
+  noindex = false,
 } = Astro.props;
 
+const locale = new Intl.Locale(Astro.currentLocale ?? site.lang);
+const canonicalURL = new URL(
+  Astro.props.canonicalURL ?? Astro.url.pathname,
+  Astro.site
+).href;
 const socialImageURL = new URL(ogImage, Astro.site ?? Astro.url);
+const defaultCardAlt = Astro.props.ogImage
+  ? undefined
+  : `${site.title} · ${new URL(site.url).hostname}`;
+const website = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: site.title,
+  url: site.url,
+  inLanguage: locale.baseName,
+  description: site.description,
+  author: { "@type": "Person", name: site.author, url: site.profile },
+};
 // RSS is a file, so locale route helpers must not append a trailing slash.
 const rssHref = getAssetPath("rss.xml");
 ---
@@ -31,38 +51,63 @@ const rssHref = getAssetPath("rss.xml");
 <!doctype html>
 <html
   dir={site.dir ?? "ltr"}
-  lang={Astro.currentLocale ?? site.lang}
+  lang={locale.baseName}
   data-theme="dark"
-  class="dark overflow-y-scroll scroll-smooth"
+  class="dark overflow-y-scroll motion-safe:scroll-smooth"
 >
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href={getAssetPath("favicon.svg")} />
-    <link rel="canonical" href={canonicalURL} />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <link rel="canonical" href={canonicalURL} />
+      )
+    }
     <meta name="generator" content={Astro.generator} />
 
     <!-- Primary meta -->
     <title>{title}</title>
     <meta name="title" content={title} />
     <meta name="description" content={description} />
-    <meta name="author" content={site.author} />
+    <meta name="author" content={author} />
     <link rel="sitemap" href={getAssetPath("sitemap-index.xml")} />
 
     <!-- Open Graph -->
     <meta property="og:type" content={ogType} />
+    {
+      locale.region && (
+        <meta
+          property="og:locale"
+          content={`${locale.language}_${locale.region}`}
+        />
+      )
+    }
     <meta property="og:site_name" content={site.title} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:image" content={socialImageURL} />
 
+    {
+      defaultCardAlt && (
+        <meta property="og:image:alt" content={defaultCardAlt} />
+      )
+    }
+
     <!-- Twitter / X -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content={canonicalURL} />
-    <meta property="twitter:title" content={title} />
-    <meta property="twitter:description" content={description} />
-    <meta property="twitter:image" content={socialImageURL} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImageURL} />
+
+    {
+      defaultCardAlt && (
+        <meta name="twitter:image:alt" content={defaultCardAlt} />
+      )
+    }
 
     <!-- RSS autodiscovery -->
     <link
@@ -75,6 +120,15 @@ const rssHref = getAssetPath("rss.xml");
     <!-- Filled at runtime by theme.ts to match the current background colour -->
     <meta name="theme-color" content="" />
 
+    {
+      canonicalURL === site.url && !noindex && (
+        <script
+          type="application/ld+json"
+          is:inline
+          set:html={JSON.stringify(website).replace(/</g, "\\u003c")}
+        />
+      )
+    }
     <!-- Extra head content injected by child layouts (e.g. JSON-LD, article meta) -->
     <slot name="head" />
 
@@ -124,7 +178,7 @@ const rssHref = getAssetPath("rss.xml");
     <ClientRouter />
   </head>
   <body
-    class="bg-background font-app text-foreground selection:bg-accent/75 selection:text-accent-foreground flex min-h-svh flex-col"
+    class="bg-background font-app text-foreground selection:bg-accent selection:text-accent-foreground flex min-h-svh flex-col"
   >
     <slot />
     <script>

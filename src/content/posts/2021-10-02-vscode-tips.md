@@ -1,6 +1,6 @@
 ---
 title: "vscode使用tips"
-description: "多行选择"
+description: "整理常用的 vscode 快捷键，包括多行选择、复制和移动代码行、分屏编辑及跳转到函数定义。"
 pubDatetime: 2021-10-02T12:12:05+08:00
 tags: ["工具", "最佳实践"]
 ---

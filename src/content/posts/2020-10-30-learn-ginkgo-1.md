@@ -1,6 +1,6 @@
 ---
 title: "ginkgo学习（一）"
-description: "ginkgo学习（一）"
+description: "从创建第一个 ginkgo 测试套件开始，逐步添加并运行 go 测试用例。"
 pubDatetime: 2020-10-30T00:12:05+08:00
 tags: ["测试", "学习笔记"]
 ---

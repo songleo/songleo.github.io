@@ -1,6 +1,6 @@
 ---
 title: "chatgpt小贴士（三）"
-description: "这是一个系列文章，主要分享我最近使用 chatgpt 过程中的一些小技巧，每次分享 3 点，希望你能有所收获。"
+description: "让 chatgpt 先帮我写提示词，把独立任务交给多个 agent 并行处理，再用 sub-agent 隔离大量搜索和日志分析的上下文。"
 pubDatetime: 2026-08-24T00:12:05+08:00
 tags: ["chatgpt", "codex", "tips"]
 ---

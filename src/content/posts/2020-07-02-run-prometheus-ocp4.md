@@ -1,6 +1,6 @@
 ---
 title: "在ocp4上运行prometheus"
-description: "deployment"
+description: "在 openshift 4 中部署 prometheus，用 ConfigMap 挂载配置文件，通过 service 和 route 从集群外访问监控页面。"
 pubDatetime: 2020-07-02T12:12:05+08:00
 tags: ["openshift", "prometheus", "可观测性", "云原生"]
 ---

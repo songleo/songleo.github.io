@@ -1,6 +1,6 @@
 ---
 title: "chatgpt小贴士（八）"
-description: "这是一个系列文章，主要分享我最近使用 chatgpt 过程中的一些小技巧，每次分享 3 点，希望你能有所收获。"
+description: "调试网页时按需开启 full cdp access，换模型后精简 skill 和配置，再根据任务难度选择模型与推理强度。"
 pubDatetime: 2026-09-09T00:12:05+08:00
 tags: ["chatgpt", "codex", "tips"]
 ---

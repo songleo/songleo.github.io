@@ -1,6 +1,6 @@
 ---
 title: "python技巧分享（十四）"
-description: "这是一个系列文章，主要分享python的使用建议和技巧，每次分享3点，希望你能有所收获。"
+description: "用 itertools 生成排列和组合，用 tempfile 创建能自动删除的临时文件，再把提示信息打印到标准错误。"
 pubDatetime: 2018-08-13T00:12:05+08:00
 tags: ["python", "开发", "最佳实践"]
 ---

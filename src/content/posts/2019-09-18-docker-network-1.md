@@ -1,6 +1,6 @@
 ---
 title: "容器网络（一）"
-description: "容器提供了以下4种网络模式："
+description: "对比 docker 的 bridge、host、container 和 none 四种网络模式，结合命令查看 docker0 和容器网卡是如何连接的。"
 pubDatetime: 2019-09-18T00:12:05+08:00
 tags: ["docker", "网络", "云原生"]
 ---

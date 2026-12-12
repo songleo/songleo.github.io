@@ -1,6 +1,6 @@
 ---
 title: "python技巧分享（十七）"
-description: "这是一个系列文章，主要分享python的使用建议和技巧，每次分享3点，希望你能有所收获。"
+description: "获取文件的绝对路径，用 setproctitle 修改进程名，以及如何把一个长字符串分成多行来写。"
 pubDatetime: 2019-01-05T00:12:05+08:00
 tags: ["python", "开发", "最佳实践"]
 ---

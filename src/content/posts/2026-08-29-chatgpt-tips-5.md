@@ -1,6 +1,6 @@
 ---
 title: "chatgpt小贴士（五）"
-description: "这是一个系列文章，主要分享我最近使用 chatgpt 过程中的一些小技巧，每次分享 3 点，希望你能有所收获。"
+description: "把反复验证过的流程做成 skill，长任务中定期对照最初要求纠错，再把复杂任务拆成调研、方案、执行和验证四个阶段。"
 pubDatetime: 2026-08-29T00:12:05+08:00
 tags: ["chatgpt", "codex", "tips"]
 ---

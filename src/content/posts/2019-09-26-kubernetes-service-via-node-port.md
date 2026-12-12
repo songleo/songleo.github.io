@@ -1,6 +1,6 @@
 ---
 title: "kubernetes service之node port"
-description: "deployment和service定义如下："
+description: "给示例应用创建 NodePort 类型的 service，通过不同节点的 ip 和同一个端口访问应用，查看后端 pod 对应的 endpoints。"
 pubDatetime: 2019-09-26T00:12:05+08:00
 tags: ["kubernetes", "云原生"]
 ---

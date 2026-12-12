@@ -27,17 +27,16 @@ const pathWithoutTrailingSlash =
 
 const currentPath = stripLocale(pathWithoutTrailingSlash, locale);
 
-const isActive = (path: string) => {
-  const currentPathArray = currentPath.split("/").filter(p => p.trim());
-  const pathArray = path.split("/").filter(p => p.trim());
-  return currentPath === path || currentPathArray[0] === pathArray[0];
+const currentItem = (path: string) => {
+  if (currentPath === path) return "page";
+  if (currentPath.startsWith(`${path}/`)) return "location";
 };
 ---
 
 <a
   id="skip-to-content"
   href="#main-content"
-  class="bg-background text-accent absolute inset-s-16 -top-full z-50 px-3 py-2 backdrop-blur-lg transition-all focus:top-4"
+  class="bg-background text-accent absolute inset-s-16 -top-full z-50 px-3 py-2 backdrop-blur-lg focus:top-4 motion-safe:transition-all"
 >
   {t.a11y.skipToContent}
 </a>
@@ -50,12 +49,14 @@ const isActive = (path: string) => {
   >
     <a
       href={getRelativeLocaleUrl(locale, "")}
+      aria-current={currentPath === "/" ? "page" : undefined}
       class="absolute py-1 text-xl leading-8 font-semibold whitespace-nowrap sm:static sm:my-auto sm:text-2xl sm:leading-none"
     >
       {site.title}
     </a>
     <nav
       id="nav-menu"
+      aria-label={t.a11y.mainNavigation}
       class="flex w-full flex-col items-center sm:ms-2 sm:flex-row sm:justify-end sm:space-x-4 sm:py-0"
     >
       <button
@@ -77,7 +78,8 @@ const isActive = (path: string) => {
         <li class="col-span-2">
           <a
             href={getRelativeLocaleUrl(locale, "posts")}
-            class:list={{ "active-nav": isActive("/posts") }}
+            aria-current={currentItem("/posts")}
+            class:list={{ "active-nav": currentItem("/posts") }}
           >
             {t.nav.posts}
           </a>
@@ -85,7 +87,8 @@ const isActive = (path: string) => {
         <li class="col-span-2">
           <a
             href={getRelativeLocaleUrl(locale, "tags")}
-            class:list={{ "active-nav": isActive("/tags") }}
+            aria-current={currentItem("/tags")}
+            class:list={{ "active-nav": currentItem("/tags") }}
           >
             {t.nav.tags}
           </a>
@@ -93,7 +96,8 @@ const isActive = (path: string) => {
         <li class="col-span-2">
           <a
             href={getRelativeLocaleUrl(locale, "about")}
-            class:list={{ "active-nav": isActive("/about") }}
+            aria-current={currentItem("/about")}
+            class:list={{ "active-nav": currentItem("/about") }}
           >
             {t.nav.about}
           </a>
@@ -103,16 +107,17 @@ const isActive = (path: string) => {
             <li class="col-span-2">
               <LinkButton
                 href={getRelativeLocaleUrl(locale, "archives")}
+                aria-current={currentItem("/archives")}
                 class:list={[
                   "focus-outline flex size-full justify-center p-3 sm:relative sm:size-8 sm:p-0",
-                  { "active-nav": isActive("/archives") },
+                  { "active-nav": currentItem("/archives") },
                 ]}
                 title={t.nav.archives}
                 aria-label={t.nav.archives}
               >
                 <IconArchive class="hidden sm:absolute sm:top-1/2 sm:left-1/2 sm:block sm:size-6 sm:-translate-x-1/2 sm:-translate-y-1/2" />
                 <span class="sm:sr-only">{t.nav.archives}</span>
-                {isActive("/archives") && (
+                {currentItem("/archives") && (
                   <IconUnderline
                     aria-hidden="true"
                     class="scale-125 max-sm:hidden sm:absolute sm:bottom-0 sm:w-6"
@@ -127,16 +132,17 @@ const isActive = (path: string) => {
             <li class="col-span-1 flex items-center justify-center">
               <LinkButton
                 href={getRelativeLocaleUrl(locale, "search")}
-                class:list={["focus-outline relative size-8"]}
+                aria-current={currentItem("/search")}
+                class:list={["focus-outline relative size-12 sm:size-8"]}
                 title={t.nav.search}
                 aria-label={t.nav.search}
               >
                 <IconSearch class="absolute top-1/2 left-1/2 size-6 -translate-x-1/2 -translate-y-1/2" />
                 <span class="sr-only">{t.nav.search}</span>
-                {isActive("/search") && (
+                {currentItem("/search") && (
                   <IconUnderline
                     aria-hidden="true"
-                    class="absolute bottom-0 w-6 scale-125 max-sm:inset-s-2"
+                    class="absolute bottom-0 w-6 scale-125 max-sm:inset-s-3"
                   />
                 )}
               </LinkButton>
@@ -145,7 +151,12 @@ const isActive = (path: string) => {
         }
         {
           features.lightAndDarkMode && (
-            <li class="col-span-1 flex items-center justify-center">
+            <li
+              class:list={[
+                "flex items-center justify-center",
+                { "col-span-2": features.search === false },
+              ]}
+            >
               <button
                 id="theme-btn"
                 class="focus-outline hover:[&>svg]:stroke-accent relative size-12 p-4 sm:size-8"
@@ -153,8 +164,8 @@ const isActive = (path: string) => {
                 aria-label={t.a11y.toggleTheme}
                 aria-pressed="true"
               >
-                <IconMoon class="absolute top-[50%] left-[50%] translate-[-50%] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-                <IconSunHigh class="absolute top-[50%] left-[50%] translate-[-50%] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
+                <IconMoon class="absolute top-[50%] left-[50%] translate-[-50%] scale-100 rotate-0 motion-safe:transition-all dark:scale-0 dark:-rotate-90" />
+                <IconSunHigh class="absolute top-[50%] left-[50%] translate-[-50%] scale-0 rotate-90 motion-safe:transition-all dark:scale-100 dark:rotate-0" />
               </button>
             </li>
           )
@@ -164,28 +175,58 @@ const isActive = (path: string) => {
   </div>
 </header>
 
+<style>
+  /* Keep all navigation links available without client scripts. */
+  @media (scripting: none) {
+    #menu-btn,
+    #theme-btn {
+      display: none;
+    }
+
+    @media (width < 40rem) {
+      #menu-items {
+        display: grid;
+        margin-top: 3rem;
+      }
+    }
+  }
+</style>
+
 <script>
   function toggleNav() {
+    const nav = document.querySelector<HTMLElement>("#nav-menu");
     const menuBtn = document.querySelector<HTMLButtonElement>("#menu-btn");
     const menuItems = document.querySelector("#menu-items");
     const menuIcon = document.querySelector("#menu-icon");
     const closeIcon = document.querySelector("#close-icon");
 
-    if (!menuBtn || !menuItems || !menuIcon || !closeIcon) return;
+    if (!nav || !menuBtn || !menuItems || !menuIcon || !closeIcon) return;
 
     const openLabel = menuBtn.dataset.labelOpen ?? "Open menu";
     const closeLabel = menuBtn.dataset.labelClose ?? "Close menu";
 
+    const setExpanded = (expanded: boolean) => {
+      menuBtn.setAttribute("aria-expanded", String(expanded));
+      menuBtn.setAttribute("aria-label", expanded ? closeLabel : openLabel);
+      menuItems.classList.toggle("hidden", !expanded);
+      menuItems.classList.toggle("grid", expanded);
+      menuIcon.classList.toggle("hidden", expanded);
+      closeIcon.classList.toggle("hidden", !expanded);
+    };
+
     menuBtn.addEventListener("click", () => {
-      const openMenu = menuBtn.getAttribute("aria-expanded") === "true";
+      setExpanded(menuBtn.getAttribute("aria-expanded") !== "true");
+    });
 
-      menuBtn.setAttribute("aria-expanded", openMenu ? "false" : "true");
-      menuBtn.setAttribute("aria-label", openMenu ? openLabel : closeLabel);
-
-      menuItems.classList.toggle("hidden");
-      menuItems.classList.toggle("grid");
-      menuIcon.classList.toggle("hidden");
-      closeIcon.classList.toggle("hidden");
+    nav.addEventListener("keydown", event => {
+      if (
+        event.key === "Escape" &&
+        menuBtn.getAttribute("aria-expanded") === "true" &&
+        menuBtn.getClientRects().length
+      ) {
+        setExpanded(false);
+        menuBtn.focus();
+      }
     });
   }
 
@@ -212,8 +253,8 @@ const isActive = (path: string) => {
             once: true,
           }
         );
-        target.focus();
-        target.scrollIntoView({ behavior: "smooth" });
+        target.focus({ preventScroll: true });
+        target.scrollIntoView();
       }
     });
   }

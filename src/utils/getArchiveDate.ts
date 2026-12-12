@@ -7,6 +7,7 @@ export function getArchiveDate(date: Date, timeZone: string) {
     formatter = new Intl.DateTimeFormat("en-US", {
       year: "numeric",
       month: "numeric",
+      day: "numeric",
       timeZone,
     });
     formatters.set(timeZone, formatter);
@@ -15,5 +16,6 @@ export function getArchiveDate(date: Date, timeZone: string) {
   return {
     year: Number(parts.find(part => part.type === "year")!.value),
     month: Number(parts.find(part => part.type === "month")!.value),
+    day: Number(parts.find(part => part.type === "day")!.value),
   };
 }

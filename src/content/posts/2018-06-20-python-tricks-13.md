@@ -1,6 +1,6 @@
 ---
 title: "python技巧分享（十三）"
-description: "这是一个系列文章，主要分享python的使用建议和技巧，每次分享3点，希望你能有所收获。"
+description: "用 2to3 把 python 2 代码转换成 python 3 代码，用 dis 查看字节码，再根据 pylint 的建议修改代码。"
 pubDatetime: 2018-06-20T00:05:00+08:00
 tags: ["python", "开发", "最佳实践"]
 ---

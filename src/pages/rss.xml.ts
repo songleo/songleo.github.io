@@ -12,10 +12,13 @@ export async function GET() {
     title: config.site.title,
     description: config.site.description,
     site: config.site.url,
+    xmlns: { atom: "http://www.w3.org/2005/Atom" },
+    customData: `<language>${config.site.lang}</language><atom:link href="${new URL("rss.xml", config.site.url)}" rel="self" type="application/rss+xml" />`,
     items: sortedPosts.map(({ data, id, filePath }) => ({
       link: getPostUrl(id, filePath, config.site.lang),
       title: data.title,
       description: data.description,
+      categories: data.tags,
       pubDate: new Date(data.pubDatetime),
     })),
   });

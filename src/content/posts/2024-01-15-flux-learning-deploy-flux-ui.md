@@ -1,6 +1,6 @@
 ---
 title: "flux学习之部署flux ui"
-description: "kubectl kind v0.20.0 docker flux version 2.2.2 $GITHUBUSER $GITHUBTOKEN"
+description: "记录在 kind 集群中部署 weave gitops 的两种方式，交给 flux 自动部署，或用 helm template 自己渲染 yaml 文件。"
 pubDatetime: 2024-01-15T00:12:05+08:00
 tags: ["flux", "部署", "学习笔记"]
 ---

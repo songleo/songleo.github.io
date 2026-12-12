@@ -1,6 +1,6 @@
 ---
 title: "prometheus remote write adapter"
-description: "以下代码是我参考prometheus官方给出的remote write adapter修改的："
+description: "用 go 修改 prometheus 官方的 remote write adapter 示例，配置 prometheus 只发送 go_info 指标，查看接收端的数据。"
 pubDatetime: 2020-06-28T12:12:05+08:00
 tags: ["prometheus", "可观测性"]
 ---

@@ -1,48 +1,54 @@
 ---
+import type { CollectionEntry } from "astro:content";
 import Layout from "./Layout.astro";
 import config from "@/config";
 
 type Props = {
-  title?: string;
-  description?: string;
+  data: CollectionEntry<"posts">["data"];
   ogImage?: string;
-  canonicalURL?: string;
-  pubDatetime?: Date;
-  modDatetime?: Date | null;
 };
 
 const { site } = config;
-
-const { title, description, ogImage, canonicalURL, pubDatetime, modDatetime } =
-  Astro.props;
+const { data, ogImage } = Astro.props;
+const { title, description, author, pubDatetime, modDatetime, tags } = data;
+const canonicalURL = new URL(
+  data.canonicalURL ?? Astro.url.pathname,
+  Astro.site
+).href;
+const authorURL = author === site.author ? site.profile : undefined;
 
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  headline: title ?? site.title,
+  headline: title,
+  description,
+  inLanguage: new Intl.Locale(Astro.currentLocale ?? site.lang).baseName,
+  url: canonicalURL,
+  mainEntityOfPage: canonicalURL,
+  keywords: tags,
   image: ogImage,
-  ...(pubDatetime && { datePublished: pubDatetime.toISOString() }),
-  ...(modDatetime && { dateModified: modDatetime.toISOString() }),
-  author: [
-    {
-      "@type": "Person",
-      name: site.author,
-      ...(site.profile && { url: site.profile }),
-    },
-  ],
+  datePublished: pubDatetime.toISOString(),
+  dateModified: modDatetime?.toISOString(),
+  author: { "@type": "Person", name: author, url: authorURL },
+  isPartOf: { "@type": "WebSite", name: site.title, url: site.url },
 };
 ---
 
-<Layout {title} {description} {ogImage} {canonicalURL} ogType="article">
+<Layout
+  title={`${title} | ${site.title}`}
+  {author}
+  {description}
+  {ogImage}
+  {canonicalURL}
+  ogType="article"
+>
   <Fragment slot="head">
-    {
-      pubDatetime && (
-        <meta
-          property="article:published_time"
-          content={pubDatetime.toISOString()}
-        />
-      )
-    }
+    <meta
+      property="article:published_time"
+      content={pubDatetime.toISOString()}
+    />
+    {authorURL && <meta property="article:author" content={authorURL} />}
+    {tags.map(tag => <meta property="article:tag" content={tag} />)}
     {
       modDatetime && (
         <meta

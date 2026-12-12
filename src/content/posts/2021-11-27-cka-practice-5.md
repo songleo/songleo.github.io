@@ -1,6 +1,6 @@
 ---
 title: "cka练习（五）"
-description: "cka练习（五）"
+description: "练习在一个 pod 中运行多个容器、统计 Ready 节点数量，以及将 pod 调度到指定节点。"
 pubDatetime: 2021-11-27T12:12:05+08:00
 tags: ["kubernetes", "cka", "考试认证"]
 ---

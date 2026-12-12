@@ -1,0 +1,22 @@
+---
+type Props = {
+  title: string;
+  destination: string;
+};
+
+const { title, destination } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-cn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="refresh" content={`0;url=${destination}`} />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(destination, Astro.site)} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <p>文章地址已更新，<a href={destination}>点击这里继续阅读</a>。</p>
+  </body>
+</html>

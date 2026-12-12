@@ -1,6 +1,6 @@
 ---
 title: "go语言简介"
-description: "编译型语言，编译速度快"
+description: "结合简单的代码例子介绍 go 的变量、函数、结构体、切片和接口，以及如何使用协程。"
 pubDatetime: 2018-11-22T00:12:05+08:00
 tags: ["golang", "学习笔记"]
 ---

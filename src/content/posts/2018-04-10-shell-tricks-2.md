@@ -1,6 +1,6 @@
 ---
 title: "shell技巧分享（二）"
-description: "这是一个系列文章，主要分享shell（部分功能仅适用于bash）的使用建议和技巧，每次分享3点，希望你能有所收获。"
+description: "用 ps 和 grep 查找相关进程，写个 shell 函数批量结束匹配的进程，顺便解决查询结果包含 grep 自身的问题。"
 pubDatetime: 2018-04-10T00:05:01+08:00
 tags: ["shell", "运维", "最佳实践"]
 ---
