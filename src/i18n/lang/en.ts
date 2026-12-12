@@ -52,7 +52,14 @@ export default {
     archivesDesc: "All the articles I've archived.",
 
     searchTitle: "Search",
-    searchDesc: "Search any article ...",
+    searchDesc: "Search titles and article text in your browser.",
+    searchNoScript:
+      "Search requires JavaScript. You can also browse archives and tags.",
+    searchError:
+      "Unable to load results. Reload to try again, or browse archives and tags.",
+    searching: "Searching…",
+    searchCount: "Search results ({{count}})",
+    searchMore: "Show more results",
   },
   a11y: {
     mainNavigation: "Main navigation",

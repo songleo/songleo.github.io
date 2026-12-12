@@ -127,6 +127,8 @@ def check(dist, exceptions):
                 if attrs.get("role") not in {"presentation", "none"} and attrs.get("aria-hidden") != "true":
                     findings.add(("missing-alt", file, attrs.get("src", "")))
             refs = []
+            if (tag == "meta" and attrs.get("property") == "og:image" and attrs.get("content")):
+                refs.append((attrs["content"], True))
             if tag in {"a", "link"} and attrs.get("href"):
                 refs.append((attrs["href"], tag != "a"))
             if tag in {"img", "script", "iframe", "source", "audio", "video", "embed", "input"} and attrs.get("src"):
@@ -188,6 +190,13 @@ def check_discovery(dist, pages):
         if any(tag == "meta" and attrs.get("property") == "og:type" and
                attrs.get("content") == "article" for tag, attrs in page.elements):
             articles.add(route)
+
+    search = pages.get("search/index.html")
+    if search and "pagefind-search" in search.ids:
+        entry = json.loads((dist / "pagefind/pagefind-entry.json").read_text(encoding="utf-8"))
+        count = entry["languages"].get("zh-cn", {}).get("page_count")
+        if count != len(articles) or not (dist / "pagefind/pagefind.js").is_file():
+            raise ValueError(f"Expected {len(articles)} articles in Chinese search, got {count}")
 
     sitemap = [unquote(loc.text or "") for path in dist.glob("sitemap-[0-9]*.xml")
                for loc in ET.parse(path).findall("./{*}url/{*}loc")]

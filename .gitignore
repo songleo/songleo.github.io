@@ -34,3 +34,6 @@ compose.override.yaml
 
 # Python content-check tooling
 __pycache__/
+
+# Local link monitor output
+.external-links.json

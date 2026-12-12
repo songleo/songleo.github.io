@@ -33,7 +33,7 @@ $ chmod 0600 ~/.ssh/authorized_keys
 
 3）以伪分布式模式安装hadoop-2.7.6
 
-从官方网站下载hadoop 2.7.6：https://mirrors.tuna.tsinghua.edu.cn/apache/hadoop/common/hadoop-2.7.6/hadoop-2.7.6.tar.gz
+从官方网站下载hadoop 2.7.6：[hadoop-2.7.6.tar.gz](https://archive.apache.org/dist/hadoop/common/hadoop-2.7.6/)
 
 将hadoop-2.7.6.tar.gz文件拷贝到/usr/local目录并解压，然后设置相关的环境变量：
 

@@ -1,6 +1,5 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
-import "@pagefind/default-ui/css/ui.css";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
@@ -11,182 +10,183 @@ import { useTranslations } from "@/i18n";
 import config from "@/config";
 
 const locale = Astro.currentLocale ?? config.site.lang;
-
-// Redirect to 404 page if `search` feature is not enabled
-const notFoundUrl = getRelativeLocaleUrl(locale, "404");
-if (config.features.search !== "pagefind" && notFoundUrl) {
-  return Astro.rewrite(notFoundUrl);
+if (config.features.search !== "pagefind") {
+  return Astro.rewrite(getRelativeLocaleUrl(locale, "404"));
 }
-
-const backUrl = config.features.showBackButton
-  ? `${Astro.url.pathname}`
-  : getRelativeLocaleUrl(locale, "");
-
-const pagefindBundlePath = getAssetPath("pagefind/");
 
 const t = useTranslations(locale);
 ---
 
-<Layout title={`${t.pages.searchTitle} | ${config.site.title}`}>
+<Layout
+  title={`${t.pages.searchTitle} | ${config.site.title}`}
+  description={t.pages.searchDesc}
+  noindex
+>
   <Header />
-
   <Breadcrumb />
-
   <Main pageTitle={t.pages.searchTitle} pageDesc={t.pages.searchDesc}>
-    <div
+    <noscript>{t.pages.searchNoScript}</noscript>
+    <form
       id="pagefind-search"
-      transition:persist
-      data-backurl={backUrl}
-      data-bundle-path={pagefindBundlePath}
+      role="search"
+      hidden
+      data-module={getAssetPath("pagefind/pagefind.js")}
+      data-searching={t.pages.searching}
+      data-count={t.pages.searchCount}
+      data-empty={t.a11y.noResults}
+      data-error={t.pages.searchError}
     >
+      <label for="search-input" class="sr-only">{t.nav.search}</label>
+      <input
+        id="search-input"
+        type="search"
+        placeholder={t.a11y.searchPlaceholder}
+        maxlength="200"
+        autocomplete="off"
+        spellcheck="false"
+        class="border-muted-foreground bg-background focus-visible:outline-accent w-full rounded-md border p-3 focus-visible:outline-2 focus-visible:outline-offset-2"
+      />
+    </form>
+    <p class="my-4" id="search-status" role="status"></p>
+    <ul id="search-results" class="space-y-6"></ul>
+    <button
+      id="search-more"
+      class="text-accent mt-6 rounded border px-4 py-2 hover:underline"
+      hidden>{t.pages.searchMore}</button
+    >
+    <div class="my-6 flex gap-4 underline underline-offset-4">
+      {
+        config.features.showArchives && (
+          <a href={getRelativeLocaleUrl(locale, "archives")}>
+            {t.nav.archives}
+          </a>
+        )
+      }
+      <a href={getRelativeLocaleUrl(locale, "tags")}>{t.nav.tags}</a>
     </div>
   </Main>
-
   <Footer />
 </Layout>
 
 <script>
   import { rememberBackUrl } from "@/utils/backUrl";
+  import { tplStr } from "@/i18n/format";
+
+  type Result = {
+    data(): Promise<{
+      url: string;
+      meta: { title: string };
+      plain_excerpt: string;
+    }>;
+  };
 
   function initSearch() {
-    const pageFindSearch: HTMLElement | null =
-      document.querySelector("#pagefind-search");
+    const form = document.querySelector<HTMLFormElement>("#pagefind-search");
+    if (!form?.hidden) return;
+    const input = document.querySelector<HTMLInputElement>("#search-input")!;
+    const status = document.querySelector<HTMLElement>("#search-status")!;
+    const list = document.querySelector<HTMLElement>("#search-results")!;
+    const more = document.querySelector<HTMLButtonElement>("#search-more")!;
+    const labels = form.dataset;
+    const pageSize = 8;
+    let matches: Result[] = [];
+    let revision = 0;
+    let timer: number;
+    const active = (id: number) => id === revision && form.isConnected;
 
-    if (!pageFindSearch) return;
-
-    const bundlePath = pageFindSearch?.dataset?.bundlePath;
-    if (!bundlePath) return;
-
-    const params = new URLSearchParams(window.location.search);
-
-    function updateSearchUrl() {
-      const query = params.toString();
-      const suffix = query ? `?${query}` : "";
-      history.replaceState(
-        history.state,
-        "",
-        `${window.location.pathname}${suffix}`
-      );
-      rememberBackUrl(
-        `${pageFindSearch?.dataset.backurl ?? window.location.pathname}${suffix}`
-      );
-    }
-
-    const onIdle = window.requestIdleCallback || (cb => setTimeout(cb, 1));
-
-    onIdle(async () => {
-      // @ts-expect-error — Missing types for @pagefind/default-ui package.
-      const { PagefindUI } = await import("@pagefind/default-ui");
-
-      // Navigation may finish while the idle callback or module import waits.
-      if (!pageFindSearch.isConnected || pageFindSearch.querySelector("form"))
-        return;
-
-      // Display warning inn dev mode
-      if (import.meta.env.DEV) {
-        pageFindSearch.innerHTML = `
-            <div class="bg-muted/75 rounded p-4 space-y-4 mb-4">
-              <p><strong>DEV mode Warning! </strong>You need to build the project at least once to see the search results during development.</p>
-              <code class="block bg-black text-white px-2 py-1 rounded">pnpm run build</code>
-            </div>
-          `;
-      }
-
-      // Init pagefind ui
-      const search = new PagefindUI({
-        element: "#pagefind-search",
-        bundlePath,
-        showImages: false,
-        showSubResults: true,
-        processTerm: function (term: string) {
-          if (term.trim()) params.set("q", term);
-          else params.delete("q");
-          updateSearchUrl();
-
-          return term;
-        },
-      });
-
-      // If search param exists (eg: search?q=astro), trigger search
-      const query = params.get("q");
-      if (query) {
-        search.triggerSearch(query);
-      }
-
-      // Reset search param if search input is cleared
-      const searchInput = document.querySelector(".pagefind-ui__search-input");
-      const clearButton = document.querySelector(".pagefind-ui__search-clear");
-      searchInput?.addEventListener("input", resetSearchParam);
-      clearButton?.addEventListener("click", resetSearchParam);
-
-      function resetSearchParam(e: Event) {
-        const input = searchInput as HTMLInputElement | null;
-        if (e.currentTarget === clearButton || input?.value.trim() === "") {
-          params.delete("q");
-          updateSearchUrl();
+    async function showMore(id: number) {
+      more.disabled = true;
+      const offset = list.childElementCount;
+      const batch = matches.slice(offset, offset + pageSize);
+      try {
+        const articles = await Promise.all(batch.map(result => result.data()));
+        if (!active(id)) return;
+        for (const article of articles) {
+          const item = document.createElement("li");
+          const link = document.createElement("a");
+          link.href = article.url;
+          link.dataset.astroReload = "";
+          link.className = "text-accent text-lg font-medium hover:underline";
+          link.textContent = article.meta.title;
+          const summary = document.createElement("p");
+          summary.textContent = article.plain_excerpt;
+          item.append(link, summary);
+          list.append(item);
         }
+        if (offset) list.children[offset]?.querySelector("a")?.focus();
+        status.textContent = matches.length
+          ? tplStr(labels.count!, { count: matches.length })
+          : labels.empty!;
+        more.hidden = list.childElementCount >= matches.length;
+      } catch {
+        if (active(id)) status.textContent = labels.error!;
+      } finally {
+        if (active(id)) more.disabled = false;
       }
+    }
+
+    async function run(term: string, id: number) {
+      if (!active(id)) return;
+      try {
+        // Pagefind creates this module after Astro finishes building the site.
+        const pagefind = await import(/* @vite-ignore */ labels.module!);
+        if (!active(id)) return;
+        const { results } = await pagefind.search(term);
+        if (!active(id)) return;
+        matches = results;
+        await showMore(id);
+      } catch {
+        if (active(id)) status.textContent = labels.error!;
+      }
+    }
+
+    function update() {
+      const id = ++revision;
+      window.clearTimeout(timer);
+      const term = input.value.trim();
+      // Fragments stay out of HTTP requests and referrers, including on reload.
+      const url = new URL(window.location.href);
+      url.searchParams.delete("q");
+      url.hash = term ? new URLSearchParams({ q: term }).toString() : "";
+      if (url.href !== window.location.href)
+        history.replaceState(history.state, "", url.href);
+      rememberBackUrl(url.href);
+      list.replaceChildren();
+      more.hidden = true;
+      status.textContent = term ? labels.searching! : "";
+      if (term) timer = window.setTimeout(() => run(term, id), 200);
+    }
+
+    function restore() {
+      const url = new URL(window.location.href);
+      const params = new URLSearchParams(url.hash.slice(1));
+      input.value = (params.get("q") ?? url.searchParams.get("q") ?? "").slice(
+        0,
+        input.maxLength
+      );
+      update();
+    }
+
+    form.hidden = false;
+    form.addEventListener("submit", event => event.preventDefault());
+    input.addEventListener("input", event => {
+      if (!(event as InputEvent).isComposing) update();
     });
+    input.addEventListener("compositionend", update);
+    more.addEventListener("click", () => showMore(revision));
+    window.addEventListener("hashchange", restore);
+    document.addEventListener(
+      "astro:before-swap",
+      () => {
+        window.removeEventListener("hashchange", restore);
+        window.clearTimeout(timer);
+        revision++;
+      },
+      { once: true }
+    );
+    restore();
   }
 
-  document.addEventListener("astro:after-swap", () => {
-    const pagefindSearch = document.querySelector("#pagefind-search");
-
-    // if pagefind search form already exists, don't initialize search component
-    if (pagefindSearch && pagefindSearch.querySelector("form")) return;
-
-    initSearch();
-  });
   initSearch();
+  document.addEventListener("astro:page-load", initSearch);
 </script>
-
-<style is:global>
-  #pagefind-search {
-    --pagefind-ui-font: var(--font-app);
-    --pagefind-ui-text: var(--foreground);
-    --pagefind-ui-background: var(--background);
-    --pagefind-ui-border: var(--border);
-    --pagefind-ui-primary: var(--accent);
-    --pagefind-ui-tag: var(--background);
-    --pagefind-ui-border-radius: 0.375rem;
-    --pagefind-ui-border-width: 1px;
-    --pagefind-ui-image-border-radius: 8px;
-    --pagefind-ui-image-box-ratio: 3 / 2;
-
-    form::before {
-      background-color: var(--foreground);
-    }
-
-    input {
-      font-weight: 400;
-      border: 1px solid var(--border);
-    }
-
-    input:focus-visible {
-      outline: 1px solid var(--accent);
-    }
-
-    .pagefind-ui__result-title a {
-      color: var(--accent);
-      outline-offset: 1px;
-      outline-color: var(--accent);
-      text-decoration-style: dashed;
-      text-underline-offset: 4px;
-    }
-
-    .pagefind-ui__result-title a:focus-visible,
-    .pagefind-ui__search-clear:focus-visible {
-      text-decoration-line: none;
-      outline-width: 2px;
-      outline-style: dashed;
-    }
-
-    .pagefind-ui__result:last-of-type {
-      border-bottom: 0;
-    }
-
-    .pagefind-ui__result-nested .pagefind-ui__result-link:before {
-      font-family: system-ui;
-    }
-  }
-</style>

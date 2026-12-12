@@ -61,7 +61,7 @@ draft: true
 3. 获得发布授权后合入 `main`；推送自动触发 `.github/workflows/deploy.yml`。也可从 actions 手动运行，但这同样是正式发布操作。
 4. 部署工作流使用固定 pnpm 版本和 node.js 24，通过 `withastro/action` 构建、检查并上传产物，再由 `actions/deploy-pages` 发布到 `github-pages` 环境。
 
-仓库 pages 的 source 应为 **GitHub Actions**。检查 workflow 的 build / deploy 结果及环境链接确认发布状态。`public/CNAME`、站点 url、rss、重定向、analytics、验证值和 workflows 都影响生产。不要提交 `dist/`、`.astro/`、`node_modules/` 或 `public/pagefind/`。搜索当前关闭。
+仓库 pages 的 source 应为 **GitHub Actions**。检查 workflow 的 build / deploy 结果及环境链接确认发布状态。`public/CNAME`、站点 url、rss、重定向、analytics、验证值和 workflows 都影响生产。不要提交 `dist/`、`.astro/`、`node_modules/` 或 `public/pagefind/`。中文搜索索引随构建生成。搜索、分享封面、每周巡检及真实流量分析见[内容质量说明](docs/content-quality.md)。
 
 ## 常见问题
 

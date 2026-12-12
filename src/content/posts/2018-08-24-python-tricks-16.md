@@ -111,7 +111,7 @@ job = ps
 id = 2
 ```
 
-借助ConfigParser模块，可以很方便实现配置文件的解析。由示例中可以看到，使用ConfigParser解析配置文件demo.conf，并按不同的配置段打印配置信息。ConfigParser模块还有很多有用功能，感兴趣可以看看，具体可以参考：https://docs.python.org/2/library/configparser.html。
+借助ConfigParser模块，可以很方便实现配置文件的解析。由示例中可以看到，使用ConfigParser解析配置文件demo.conf，并按不同的配置段打印配置信息。ConfigParser模块还有很多有用功能，感兴趣可以看看，具体可以参考：<https://docs.python.org/2/library/configparser.html>。
 
 ### 3 类的三种方法
 

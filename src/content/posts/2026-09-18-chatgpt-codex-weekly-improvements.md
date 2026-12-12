@@ -92,7 +92,7 @@ tags: ["chatgpt", "codex", "工作流", "最佳实践"]
 完成标准：需要哪些功能和验证证据。
 ```
 
-然后把交接卡作为 codex 的主提示，原对话只作为补充参考。OpenAI 官方文档也建议提示中明确目标、上下文、约束和完成标准，让 codex 更少假设并产出更容易审阅的结果。[OpenAI Docs](https://developers.openai.com/zh-Hans/guides/best-practices)
+然后把交接卡作为 codex 的主提示，原对话只作为补充参考。OpenAI 官方文档也建议提示中明确目标、上下文、约束和完成标准，让 codex 更少假设并产出更容易审阅的结果。[OpenAI Docs](https://learn.chatgpt.com/guides/best-practices)
 
 ### 衡量标准
 

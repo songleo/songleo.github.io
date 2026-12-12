@@ -1,0 +1,19 @@
+---
+import config from "@/config";
+const productionHost = new URL(config.site.url).hostname;
+---
+
+<script is:inline define:vars={{ productionHost }}>
+  if (location.hostname === productionHost && !window.gtag) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () {
+      window.dataLayer.push(arguments);
+    };
+    window.gtag("js", new Date());
+    window.gtag("config", "G-RX2PH032HG");
+    const tag = document.createElement("script");
+    tag.async = true;
+    tag.src = "https://www.googletagmanager.com/gtag/js?id=G-RX2PH032HG";
+    document.head.append(tag);
+  }
+</script>

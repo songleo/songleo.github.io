@@ -233,7 +233,11 @@ export function initLightbox(article) {
   }
 
   function activate(image) {
-    open(image.currentSrc || image.src, image.alt, image);
+    open(
+      image.dataset.original || image.currentSrc || image.src,
+      image.alt,
+      image
+    );
   }
 
   article.addEventListener("click", e => {

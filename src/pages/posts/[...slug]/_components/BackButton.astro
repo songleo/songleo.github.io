@@ -35,6 +35,8 @@ const t = useTranslations(locale);
 
     if (backUrl && backButton) {
       backButton.href = backUrl;
+      if (new URL(backUrl).pathname.replace(/\/$/, "").endsWith("/search"))
+        backButton.dataset.astroReload = "";
     }
   }
 

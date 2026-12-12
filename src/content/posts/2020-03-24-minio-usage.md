@@ -55,7 +55,7 @@ mc config host add <alias> <your-s3-endpoint> <your-access-key> <your-secret-key
 ```
 
 - alias：对象存储的别名，如s3、gcs和local
-- your-s3-endpoint：对象存储的访问url，如果是aws s3输入：https://s3.amazonaws.com， 如果是本地搭建的输入：http://localhost:9000 ，如果是gcs输入：https://storage.googleapis.com
+- your-s3-endpoint：对象存储的访问url，如果是aws s3输入：<https://s3.amazonaws.com>， 如果是本地搭建的输入：http://localhost:9000 ，如果是gcs输入：https://storage.googleapis.com
 - your-access-key：访问s3的key
 - your-secret-key：访问s3的secret key
 - api-signature：api签名，比如s3的s3v4，gcs的S3v2
@@ -76,5 +76,5 @@ Added `local` successfully.
 
 ### ref
 
-- https://docs.min.io/cn/minio-client-quickstart-guide.html
-- https://docs.min.io/cn/minio-docker-quickstart-guide.html
+- https://github.com/minio/mc
+- https://github.com/minio/minio/blob/master/docs/docker/README.md

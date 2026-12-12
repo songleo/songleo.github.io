@@ -72,4 +72,4 @@ spec:
 
 ### ref
 
-- https://fluxcd.io/flux/components/source/api/v1beta2/#source.toolkit.fluxcd.io/v1beta2.GitRepositorySpec
+- https://github.com/fluxcd/source-controller/blob/v1.2.4/api/v1beta2/gitrepository_types.go

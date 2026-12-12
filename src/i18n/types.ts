@@ -51,6 +51,11 @@ export interface UIStrings {
 
     searchTitle: string;
     searchDesc: string;
+    searchNoScript: string;
+    searchError: string;
+    searching: string;
+    searchCount: string;
+    searchMore: string;
   };
   a11y: {
     mainNavigation: string;

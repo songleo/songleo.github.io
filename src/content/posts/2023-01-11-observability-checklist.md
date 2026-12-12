@@ -16,4 +16,4 @@ tags: ["可观测性", "学习笔记"]
 
 ## ref
 
-- https://github.com/microsoft/code-with-engineering-playbook/blob/main/docs/ENG-FUNDAMENTALS-CHECKLIST.md#observability
+- https://microsoft.github.io/code-with-engineering-playbook/observability/

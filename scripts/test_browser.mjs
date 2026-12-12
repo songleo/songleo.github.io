@@ -89,112 +89,109 @@ function runScript(environment, path) {
   vm.runInContext(outputText, environment.context);
 }
 
-function loadSearch(environment, rememberBackUrl, PagefindUI) {
+function loadSearch(search) {
+  const env = browser();
+  const input = Object.assign(new Element(), { maxLength: 200 });
+  const form = Object.assign(new Element(), {
+    hidden: true,
+    isConnected: true,
+    dataset: {
+      module: "/pagefind/pagefind.js",
+      searching: "正在搜索",
+      empty: "没有结果",
+      error: "加载失败",
+    },
+  });
+  const status = new Element();
+  env.elements.set("#pagefind-search", form);
+  env.elements.set("#search-input", input);
+  env.elements.set("#search-status", status);
+  env.elements.set("#search-results", {
+    replaceChildren() {},
+    childElementCount: 0,
+  });
+  env.elements.set("#search-more", new Element());
+  const returns = [];
+  const state = { marker: "preserve-router-state" };
+  const location = { href: "https://example.com/search/?sort=date#q=astro" };
+  let timer;
+  Object.assign(env.window, {
+    location,
+    setTimeout(callback) {
+      timer = callback;
+    },
+    clearTimeout() {
+      timer = undefined;
+    },
+  });
+  Object.assign(env.context, {
+    URL,
+    URLSearchParams,
+    history: {
+      state,
+      replaceState(nextState, _, url) {
+        assert.equal(nextState, state);
+        location.href = url;
+      },
+    },
+    exports: {},
+    require: id => {
+      if (id === "@/utils/backUrl")
+        return { rememberBackUrl: url => returns.push(url) };
+      if (id === "@/i18n/format") return {};
+      if (id === form.dataset.module) return { search };
+      throw new Error(`Unexpected import: ${id}`);
+    },
+  });
   const page = readFileSync(
     new URL("../src/pages/search.astro", import.meta.url),
     "utf8"
   );
   const source = page.match(/<script>([\s\S]*?)<\/script>/)[1];
-  const { outputText } = ts.transpileModule(
-    source.replaceAll("import.meta.env.DEV", "false"),
-    {
-      compilerOptions: {
-        target: ts.ScriptTarget.ES2022,
-        module: ts.ModuleKind.CommonJS,
-      },
-    }
-  );
-  Object.assign(environment.context, {
-    URLSearchParams,
-    exports: {},
-    require: id => {
-      if (id === "@/utils/backUrl") return { rememberBackUrl };
-      if (id === "@pagefind/default-ui") return { PagefindUI };
-      throw new Error(`Unexpected import: ${id}`);
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: {
+      target: ts.ScriptTarget.ES2022,
+      module: ts.ModuleKind.CommonJS,
     },
   });
-  vm.runInContext(outputText, environment.context);
+  vm.runInContext(outputText, env.context);
+  return { ...env, input, status, location, returns, run: () => timer?.() };
 }
 
-test("search clearing accepts button clicks and keeps return URLs in sync", async () => {
-  const env = browser();
-  const input = new Element();
-  input.value = "astro";
-  const clear = new Element();
-  const search = new Element();
-  Object.assign(search, {
-    dataset: { bundlePath: "/pagefind/", backurl: "/search/" },
-    isConnected: true,
-    querySelector: () => null,
-  });
-  env.elements.set("#pagefind-search", search);
-  env.elements.set(".pagefind-ui__search-input", input);
-  env.elements.set(".pagefind-ui__search-clear", clear);
-  const idle = [];
-  env.window.location = { pathname: "/search/", search: "?q=astro&sort=date" };
-  env.window.requestIdleCallback = callback => idle.push(callback);
-  const urls = [];
-  const returns = [];
-  const state = { marker: "preserve-router-state" };
-  env.context.history = {
-    state,
-    replaceState: (nextState, _, url) => {
-      assert.equal(nextState, state);
-      urls.push(url);
-    },
-  };
-  let processTerm;
-  class PagefindUI {
-    constructor(options) {
-      processTerm = options.processTerm;
-    }
-    triggerSearch(term) {
-      processTerm(term);
-    }
-  }
-  loadSearch(env, url => returns.push(url), PagefindUI);
-  await idle.shift()();
-  assert.equal(urls.at(-1), "/search/?q=astro&sort=date");
-  // A button has no input value; this used to throw when reading e.target.value.
-  clear.dispatchEvent(new Event("click"));
-  assert.equal(urls.at(-1), "/search/?sort=date");
-  assert.equal(returns.at(-1), "/search/?sort=date");
-  processTerm(""); // A delayed search callback must not resurrect q=.
-  assert.equal(urls.at(-1), "/search/?sort=date");
-  processTerm("new term");
-  assert.equal(urls.at(-1), "/search/?sort=date&q=new+term");
-  input.value = "";
-  input.dispatchEvent(new Event("input"));
-  assert.equal(urls.at(-1), "/search/?sort=date");
+test("search restores and clears private fragments without sending terms in the query", async () => {
+  const env = loadSearch(async () => ({ results: [] }));
+  assert.equal(env.input.value, "astro");
+  env.input.value = "容器 网络";
+  env.input.dispatchEvent(new Event("input"));
+  await env.run();
+  const url = new URL(env.location.href);
+  assert.equal(url.search, "?sort=date");
+  assert.equal(new URLSearchParams(url.hash.slice(1)).get("q"), "容器 网络");
+  assert.equal(env.returns.at(-1), url.href);
+  assert.equal(env.status.textContent, "没有结果");
+  env.input.value = "";
+  env.input.dispatchEvent(new Event("input"));
+  assert.equal(env.location.href, "https://example.com/search/?sort=date");
+  assert.equal(env.returns.at(-1), env.location.href);
+  assert.equal(env.status.textContent, "");
 });
 
-test("deferred search initialization stops after navigation or prior initialization", async () => {
-  for (const existingForm of [false, true]) {
-    const env = browser();
-    const search = new Element();
-    Object.assign(search, {
-      dataset: { bundlePath: "/pagefind/" },
-      isConnected: true,
-      querySelector: () => (existingForm ? new Element() : null),
-    });
-    env.elements.set("#pagefind-search", search);
-    env.window.location = { pathname: "/search/", search: "" };
-    const idle = [];
-    env.window.requestIdleCallback = callback => idle.push(callback);
-    let initializations = 0;
-    loadSearch(
-      env,
-      () => {},
-      class {
-        constructor() {
-          initializations++;
-        }
-      }
-    );
-    if (!existingForm) search.isConnected = false;
-    await idle.shift()();
-    assert.equal(initializations, 0);
-  }
+test("search reports failures and ignores stale responses after clearing or navigation", async () => {
+  const env = loadSearch(async () => {
+    throw new Error("Index offline");
+  });
+  await env.run();
+  assert.equal(env.status.textContent, "加载失败");
+  env.input.dispatchEvent(new Event("input"));
+  const pending = env.run();
+  env.input.value = "";
+  env.input.dispatchEvent(new Event("input"));
+  await pending;
+  assert.equal(env.status.textContent, "");
+  env.input.value = "another";
+  env.input.dispatchEvent(new Event("input"));
+  env.document.dispatchEvent(new Event("astro:before-swap"));
+  assert.equal(env.run(), undefined);
 });
 
 test("scroll progress initializes restored positions and clamps edge cases", () => {

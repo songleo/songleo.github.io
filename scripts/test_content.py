@@ -186,6 +186,16 @@ class ContentChecks(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "sitemap"):
             check_discovery(self.dist, pages)
 
+    def test_missing_social_card_is_flagged(self):
+        self.write("index.html", '<meta property="og:image" content="https://reborncodinglife.com/index.png">')
+        self.assertEqual("broken-local", self.issues()[0][0])
+
+    def test_missing_search_articles(self):
+        pages = {"search/index.html": Page('<form id="pagefind-search"></form>')}
+        self.write("pagefind/pagefind-entry.json", '{"languages":{"zh-cn":{"page_count":5}}}')
+        with self.assertRaisesRegex(ValueError, "Chinese search"):
+            check_discovery(self.dist, pages)
+
     def test_missing_build_and_empty_reason_fail(self):
         (self.dist / "index.html").unlink()
         with self.assertRaises(ValueError):

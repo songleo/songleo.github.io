@@ -575,7 +575,7 @@ tags: ["读书", "个人成长"]
 
 ### 2016年
 
-- [how to be a programmer 中文版](https://github.com/braydie/howtobeaprogrammer/blob/master/zh/readme.md) 2016-05-03
+- [how to be a programmer 中文版](https://github.com/braydie/HowToBeAProgrammer/blob/master/zh/README.md) 2016-05-03
 
 - 盖茨是这样培养的 2016-05-21
 
@@ -719,7 +719,7 @@ tags: ["读书", "个人成长"]
 
 - git教程（廖雪峰）
 
-- [the way to go （中文版）](https://github.com/unknwon/the-way-to-go_zh_cn/blob/master/ebook/directory.md)
+- [the way to go （中文版）](https://github.com/unknwon/the-way-to-go_ZH_CN/blob/master/eBook/directory.md)
 
 - [a tour of go (中文版）](https://tour.go-zh.org/welcome/1)
 

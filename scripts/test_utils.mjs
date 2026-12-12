@@ -207,3 +207,10 @@ test("related links rank shared topics, ignore generic matches and skip adjacent
   assert.deepEqual(getRelatedPosts(posts, 4).map(p => p.id), [2, 6, 0]);
   assert.deepEqual(getRelatedPosts(posts, 1), []);
 });
+
+test("large screenshots retain originals for zoom and provide smaller article sources", async () => {
+  const properties = {src: "/images/argocd-hostname.png"};
+  await rehypePublicImages()({tagName: "img", properties});
+  assert.equal(properties.dataOriginal, properties.src);
+  assert.match(properties.srcSet, /-768.webp 768w, .*?-1472.webp 1472w/);
+});

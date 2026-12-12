@@ -48,7 +48,12 @@ export default {
     archivesTitle: "归档",
     archivesDesc: "按年份浏览全部文章。",
     searchTitle: "搜索",
-    searchDesc: "搜索博客文章。",
+    searchDesc: "输入关键词，在浏览器中搜索文章标题和正文。",
+    searchNoScript: "搜索需要 JavaScript。你也可以通过归档或标签浏览文章。",
+    searchError: "暂时无法加载搜索结果，请刷新重试，或通过归档和标签浏览文章。",
+    searching: "正在搜索……",
+    searchCount: "找到 {{count}} 篇文章",
+    searchMore: "显示更多结果",
   },
   a11y: {
     mainNavigation: "主导航",
