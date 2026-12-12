@@ -202,12 +202,12 @@ tags: ["工具", "最佳实践", "学习笔记"]
 如果需要插入图片，需要给出图片的链接，然后可以使用以下语法：
 
 ```
-![image](https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Markdown-mark.svg/208px-Markdown-mark.svg.png)
+![markdown 标志](https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Markdown-mark.svg/250px-Markdown-mark.svg.png)
 ```
 
 效果如下：
 
-![image](https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Markdown-mark.svg/208px-Markdown-mark.svg.png)
+![markdown 标志](https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Markdown-mark.svg/250px-Markdown-mark.svg.png)
 
 ### 12 插入代码
 
