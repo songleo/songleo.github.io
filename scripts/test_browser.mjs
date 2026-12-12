@@ -181,6 +181,43 @@ test("search restores and clears private fragments without sending terms in the 
   assert.equal(env.status.textContent, "");
 });
 
+test("an exact title outranks body results without loading extra fragments", async () => {
+  const loaded = [];
+  const titles = [
+    "年度回顾",
+    "我的阅读时间",
+    "读书笔记",
+    "读书 2",
+    "读书 3",
+    "读书 4",
+    "读书 5",
+    "读书 6",
+    "我的书单",
+  ];
+  const results = titles.map((title, index) => ({
+    matchedMetaFields: [1, 8].includes(index) ? ["title"] : undefined,
+    data: async () => {
+      loaded.push(index);
+      return { url: `/posts/${index}/`, meta: { title } };
+    },
+  }));
+  const env = loadSearch(async () => ({ results }));
+  const shown = [];
+  env.document.createElement = () => ({
+    dataset: {},
+    append(link) {
+      this.link = link;
+    },
+  });
+  env.elements.get("#search-results").append = item =>
+    shown.push(item.link.textContent);
+  env.input.value = "我的书单";
+  env.input.dispatchEvent(new Event("input"));
+  await env.run();
+  assert.deepEqual(shown.slice(0, 3), ["我的书单", "我的阅读时间", "年度回顾"]);
+  assert.equal(loaded.length, 8);
+});
+
 test("returning to an expanded search restores the selected link only for the same URL", async () => {
   const url = "https://example.com/search/?sort=date#q=astro";
   for (const saved of [url, url + "other"]) {

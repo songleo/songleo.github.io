@@ -73,12 +73,19 @@ const t = useTranslations(locale);
   import { tplStr } from "@/i18n/format";
 
   type Result = {
+    matchedMetaFields?: string[];
     data(): Promise<{
       url: string;
       meta: { title: string };
       plain_excerpt: string;
     }>;
   };
+
+  const titleMatch = (result: Result) =>
+    Number(result.matchedMetaFields?.includes("title") ?? false);
+
+  const normalize = (value: string) =>
+    value.normalize("NFKC").trim().toLowerCase();
 
   function initSearch() {
     const form = document.querySelector<HTMLFormElement>("#pagefind-search");
@@ -129,6 +136,15 @@ const t = useTranslations(locale);
       try {
         const articles = await Promise.all(batch.map(result => result.data()));
         if (!active(id)) return;
+        // Only reorder the initial page, including when several batches are
+        // restored together. Returning to a result must not move its index.
+        if (!offset) {
+          const term = normalize(input.value);
+          const exact = articles
+            .slice(0, pageSize)
+            .findIndex(article => normalize(article.meta.title) === term);
+          if (exact > 0) articles.unshift(...articles.splice(exact, 1));
+        }
         for (const article of articles) {
           const item = document.createElement("li");
           const link = document.createElement("a");
@@ -162,7 +178,9 @@ const t = useTranslations(locale);
         if (!active(id)) return;
         const { results } = await pagefind.search(term);
         if (!active(id)) return;
-        matches = results;
+        // Pagefind already identifies title hits. Keep its relevance order
+        // within each group without fetching any extra article fragments.
+        matches = [...results].sort((a, b) => titleMatch(b) - titleMatch(a));
         await showMore(id);
       } catch {
         if (active(id)) status.textContent = labels.error!;
