@@ -1,6 +1,6 @@
 ---
 title: "sonarscanner扫描go项目"
-description: "打开浏览器，进入 http://localhost:9000 ， 默认用户名和密码是：admin:admin ，初次登录需要修改用户名和密码。"
+description: "在本地用 docker 启动 sonarqube，创建 go 项目并用 sonarscanner 扫描代码。"
 pubDatetime: 2021-11-16T12:12:05+08:00
 tags: ["golang", "测试"]
 ---
@@ -12,7 +12,7 @@ docker run -d --name sonarqube -e SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true -p 9000
 
 ## 登录到ui
 
-打开浏览器，进入 http://localhost:9000 ， 默认用户名和密码是：admin:admin ，初次登录需要修改用户名和密码。
+打开浏览器，进入 `http://localhost:9000`， 默认用户名和密码是：admin:admin ，初次登录需要修改用户名和密码。
 
 ## 下载sonarscanner
 

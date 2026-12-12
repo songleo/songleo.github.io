@@ -78,11 +78,11 @@ func main() {
 
 ## enable remote write for prometheus
 
-在prometheus的配置文件prometheus.yml中添加以下配置，启用remote write功能。
+在prometheus的配置文件prometheus.yml中添加以下配置，启用remote write功能。示例中的 `192.0.2.10` 请换成容器能访问的宿主机地址。运行 docker 命令前，先进入配置文件所在目录。
 
 ```
 remote_write:
-  - url: "http://192.168.1.105:1234/receive"
+  - url: "http://192.0.2.10:1234/receive"
 ```
 
 这里仅保留go_info指标数据，完整的prometheus.yml如下：
@@ -96,7 +96,7 @@ global:
 
 # send all data to url
 remote_write:
-  - url: "http://192.168.1.105:1234/receive"
+  - url: "http://192.0.2.10:1234/receive"
     write_relabel_configs:
         - action: keep
           source_labels: [__name__]
@@ -106,7 +106,7 @@ remote_write:
 # Here it's Prometheus itself.
 scrape_configs:
   # The job name is added as a label `job=<job_name>` to any timeseries scraped from this config.
-  - job_name: 'ssli-prometheus'
+  - job_name: 'demo-prometheus'
     # scrape_interval: 20s
     scrape_interval: 5s
 
@@ -114,7 +114,7 @@ scrape_configs:
     # scheme defaults to 'http'.
 
     static_configs:
-    - targets: ['192.168.1.105:9090']
+    - targets: ['192.0.2.10:9090']
 
 ```
 
@@ -126,7 +126,7 @@ scrape_configs:
 
 
 ```
-$ docker run -d --rm -p 9090:9090 -v /Users/ssli/share/git/k8s_practice/prometheus/remote_write/prometheus.yml:/etc/prometheus/prometheus.yml prom/prometheus
+$ docker run -d --rm -p 9090:9090 -v "$PWD/prometheus.yml":/etc/prometheus/prometheus.yml prom/prometheus
 8ff76a4d1ac80a275b755102785cfa6d014b8889b2e28f9d99f8f8a535e2fc1c
 $ docker ps
 CONTAINER ID        IMAGE               COMMAND                  CREATED             STATUS              PORTS                    NAMES
@@ -134,7 +134,7 @@ CONTAINER ID        IMAGE               COMMAND                  CREATED        
 
 ```
 
-输入 http://localhost:9090/graph 可以看到prometheus的ui界面。
+输入 `http://localhost:9090/graph` 可以看到prometheus的ui界面。
 
 2 启动remote write adapter
 
@@ -143,10 +143,10 @@ remote write adapter会接收到prometheus发送的监控数据，可以看到�
 ```
 $ grn remote-write-adapter.go
 start remote write http server ...
-time series data = <go_info{instance="192.168.1.105:9090", job="ssli-prometheus", version="go1.14.4"}> samples.Value = <1.000000> samples.Timestamp = <1593350133> seconds
-time series data = <go_info{instance="192.168.1.105:9090", job="ssli-prometheus", version="go1.14.4"}> samples.Value = <1.000000> samples.Timestamp = <1593350138> seconds
-time series data = <go_info{instance="192.168.1.105:9090", job="ssli-prometheus", version="go1.14.4"}> samples.Value = <1.000000> samples.Timestamp = <1593350143> seconds
-time series data = <go_info{instance="192.168.1.105:9090", job="ssli-prometheus", version="go1.14.4"}> samples.Value = <1.000000> samples.Timestamp = <1593350148> seconds
+time series data = <go_info{instance="192.0.2.10:9090", job="demo-prometheus", version="go1.14.4"}> samples.Value = <1.000000> samples.Timestamp = <1593350133> seconds
+time series data = <go_info{instance="192.0.2.10:9090", job="demo-prometheus", version="go1.14.4"}> samples.Value = <1.000000> samples.Timestamp = <1593350138> seconds
+time series data = <go_info{instance="192.0.2.10:9090", job="demo-prometheus", version="go1.14.4"}> samples.Value = <1.000000> samples.Timestamp = <1593350143> seconds
+time series data = <go_info{instance="192.0.2.10:9090", job="demo-prometheus", version="go1.14.4"}> samples.Value = <1.000000> samples.Timestamp = <1593350148> seconds
 
 ...
 ```

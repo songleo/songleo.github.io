@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { defineConfig, envField, svgoOptimizer } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import mdx from "@astrojs/mdx";
@@ -17,12 +18,38 @@ import legacyPosts from "./src/utils/legacyPosts.json";
 import config from "./astro-paper.config";
 
 const legacyPaths = new Set(Object.values(legacyPosts).flat());
+let outputDirectory: URL;
 
 export default defineConfig({
   site: config.site.url,
   integrations: [
     mdx(),
+    {
+      name: "sitemap-output-directory",
+      hooks: {
+        "astro:build:generated": ({ dir }) => {
+          outputDirectory = dir;
+        },
+      },
+    },
     sitemap({
+      // Use the dates emitted by PostLayout. Rebuilding the site is not an
+      // editorial change, and listing pages have no reliable update date.
+      async serialize(item) {
+        const path = new URL(item.url).pathname;
+        if (!/^\/posts\/.+\/$/.test(path)) return item;
+        const file = new URL(`.${path}index.html`, outputDirectory);
+        const html = await readFile(file, "utf8");
+        const head = html.split("</head>", 1)[0];
+        const lastmod =
+          head.match(
+            /property="article:modified_time"\s+content="([^"]+)"/
+          )?.[1] ??
+          head.match(
+            /property="article:published_time"\s+content="([^"]+)"/
+          )?.[1];
+        return { ...item, lastmod };
+      },
       filter(page) {
         const path = new URL(page).pathname.replace(/\/$/, "");
         // Legacy Jekyll URLs render noindex HTML redirects on GitHub Pages.

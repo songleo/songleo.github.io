@@ -1,10 +1,11 @@
 """Regression tests for the publication gate, with disposable HTML fixtures."""
 
+import gzip
 import tempfile
 import unittest
 from pathlib import Path
 
-from check_content import Page, check, check_discovery, legacy_redirect_issues, srcset_urls
+from check_content import Page, check, check_discovery, check_search, legacy_redirect_issues, search_enabled, srcset_urls
 
 
 class ContentChecks(unittest.TestCase):
@@ -170,31 +171,70 @@ class ContentChecks(unittest.TestCase):
     def test_discovery_excludes_redirects_and_preserves_feed(self):
         pages = {"index.html": Page("<title>Home</title>"),
                  "old/index.html": Page('<meta name="robots" content="noindex">'),
-                 "posts/a/index.html": Page('<meta property="og:type" content="article">')}
+                 "posts/a/index.html": Page(
+                     '<meta property="og:type" content="article">'
+                     '<meta property="article:published_time" content="2026-01-01T00:00:00.000Z">')}
         sitemap = """<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
           <url><loc>https://reborncodinglife.com/</loc></url>
-          <url><loc>https://reborncodinglife.com/posts/a/</loc></url></urlset>"""
+          <url><loc>https://reborncodinglife.com/posts/a/</loc>
+          <lastmod>2026-01-01T00:00:00.000Z</lastmod></url></urlset>"""
         feed = "<rss><channel><item><link>https://reborncodinglife.com/posts/a/</link></item></channel></rss>"
         self.write("sitemap-0.xml", sitemap)
         self.write("rss.xml", feed)
         self.write("feed.xml", feed)
-        check_discovery(self.dist, pages)
+        check_discovery(self.dist, pages, require_search=False)
+        pages["posts/a/index.html"] = Page(
+            '<meta property="og:type" content="article">'
+            '<meta property="article:published_time" content="2026-01-01T00:00:00.000Z">'
+            '<meta property="article:modified_time" content="2026-01-03T00:00:00.000Z">')
+        with self.assertRaisesRegex(ValueError, "sitemap lastmod"):
+            check_discovery(self.dist, pages, require_search=False)
+        self.write("sitemap-0.xml", sitemap.replace("2026-01-01", "2026-01-03"))
+        check_discovery(self.dist, pages, require_search=False)
         self.write("feed.xml", "<rss/>")
         with self.assertRaisesRegex(ValueError, "Legacy feed"):
-            check_discovery(self.dist, pages)
+            check_discovery(self.dist, pages, require_search=False)
         self.write("sitemap-0.xml", sitemap.replace("posts/a", "old"))
         with self.assertRaisesRegex(ValueError, "sitemap"):
-            check_discovery(self.dist, pages)
+            check_discovery(self.dist, pages, require_search=False)
 
     def test_missing_social_card_is_flagged(self):
         self.write("index.html", '<meta property="og:image" content="https://reborncodinglife.com/index.png">')
         self.assertEqual("broken-local", self.issues()[0][0])
 
-    def test_missing_search_articles(self):
-        pages = {"search/index.html": Page('<form id="pagefind-search"></form>')}
-        self.write("pagefind/pagefind-entry.json", '{"languages":{"zh-cn":{"page_count":5}}}')
+    def test_search_is_required_unless_explicitly_disabled(self):
+        self.assertTrue(search_enabled('  search: "pagefind",'))
+        self.assertTrue(search_enabled('// search: false,'))
+        self.assertTrue(search_enabled(''))
+        self.assertFalse(search_enabled('  search: false,'))
+        with self.assertRaisesRegex(ValueError, "Missing search/index.html"):
+            check_discovery(self.dist, {})
+        for markup in ('<h1>404</h1>', '<div id="pagefind-search"></div>',
+                       '<form id="pagefind-search"></form>'):
+            with self.assertRaisesRegex(ValueError, "search form"):
+                check_discovery(self.dist, {"search/index.html": Page(markup)})
+
+    def test_search_requires_assets_and_matching_chunks(self):
+        form = '<form id="pagefind-search" data-module="/pagefind/pagefind.js">'
+        pages = {"search/index.html": Page(form + '</form>')}
+        with self.assertRaisesRegex(ValueError, "search input"):
+            check_search(self.dist, pages, 1)
+        pages["search/index.html"] = Page(form + '<input type="search" id="search-input"></form>')
+        self.write("pagefind/pagefind-entry.json",
+                   '{"languages":{"zh-cn":{"page_count":1,"hash":"zh-cn_a"}}}')
         with self.assertRaisesRegex(ValueError, "Chinese search"):
-            check_discovery(self.dist, pages)
+            check_search(self.dist, pages, 2)
+        with self.assertRaisesRegex(ValueError, "pagefind.js"):
+            check_search(self.dist, pages, 1)
+        for file in ("pagefind.js", "pagefind-worker.js", "wasm.unknown.pagefind",
+                     "fragment/zh-cn_b.pf_fragment", "index/zh-cn_c.pf_index"):
+            self.write("pagefind/" + file, "test")
+        meta = self.dist / "pagefind/pagefind.zh-cn_a.pf_meta"
+        meta.write_bytes(gzip.compress(b"zh-cn_b zh-cn_c"))
+        check_search(self.dist, pages, 1)
+        meta.write_bytes(gzip.compress(b"zh-cn_b zh-cn_d"))
+        with self.assertRaisesRegex(ValueError, "Incomplete Pagefind"):
+            check_search(self.dist, pages, 1)
 
     def test_missing_build_and_empty_reason_fail(self):
         (self.dist / "index.html").unlink()

@@ -67,7 +67,7 @@ metadata:
     app: prometheus-server
   name: prometheus-server-route
 spec:
-  host: prometheus-service-ssli.apps.soli-acm-hub.dev05.red-chesterfield.com
+  host: prometheus.apps.example.com
   port:
     targetPort: default
   to:
@@ -89,7 +89,7 @@ data:
       evaluation_interval: 15s
 
     scrape_configs:
-      - job_name: 'ssli-prometheus'
+      - job_name: 'demo-prometheus'
         scrape_interval: 3s
         static_configs:
         - targets: ['localhost:9090']
@@ -106,7 +106,7 @@ data:
 
 - route
 
-  讲prometheus暴露，方便集群外访问，这里可以使用prometheus-service-ssli.apps.soli-acm-hub.dev05.red-chesterfield.com访问到prometheus ui。
+  通过 route 从集群外访问 prometheus ui。请把 `prometheus.apps.example.com` 换成自己集群的路由域名。
 
 - configMap
 
@@ -125,7 +125,7 @@ NAME                                         READY   STATUS    RESTARTS   AGE
 pod/prometheus-deployment-77cb49fb5d-vv7s8   1/1     Running   0          88s
 
 NAME                         TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)   AGE
-service/prometheus-service   ClusterIP   172.30.170.118   <none>        80/TCP    88s
+service/prometheus-service   ClusterIP   192.0.2.30      <none>        80/TCP    88s
 
 NAME                                    READY   UP-TO-DATE   AVAILABLE   AGE
 deployment.apps/prometheus-deployment   1/1     1            1           88s
@@ -133,14 +133,14 @@ deployment.apps/prometheus-deployment   1/1     1            1           88s
 NAME                                               DESIRED   CURRENT   READY   AGE
 replicaset.apps/prometheus-deployment-77cb49fb5d   1         1         1       88s
 
-NAME                                               HOST/PORT                                                              PATH   SERVICES             PORT      TERMINATION   WILDCARD
-route.route.openshift.io/prometheus-server-route   prometheus-service-ssli.apps.soli-acm-hub.dev05.red-chesterfield.com          prometheus-service   default                 None
-$ curl prometheus-service-ssli.apps.soli-acm-hub.dev05.red-chesterfield.com
+NAME                                               HOST/PORT                     PATH   SERVICES             PORT      TERMINATION   WILDCARD
+route.route.openshift.io/prometheus-server-route   prometheus.apps.example.com          prometheus-service   default                 None
+$ curl prometheus.apps.example.com
 <a href="/graph">Found</a>.
 
 ```
 
-也可以通过浏览器访问prometheus ui： http://prometheus-service-ssli.apps.soli-acm-hub.dev05.red-chesterfield.com/graph
+也可以通过浏览器访问prometheus ui： `http://prometheus.apps.example.com/graph`
 
 ## ref
 

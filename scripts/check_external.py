@@ -14,6 +14,7 @@ import queue
 import re
 import socket
 import ssl
+import subprocess
 import tempfile
 import threading
 import time
@@ -109,20 +110,64 @@ def public_ip(host, port):
     return str(addresses[0])
 
 
-def request(url, method, timeout):
+def proxy_available():
+    # Older curl versions ignore --max-filesize on chunked responses.
+    try:
+        version = subprocess.run(["curl", "-q", "--version"], capture_output=True, timeout=3)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    match = re.match(rb"curl (\d+)\.(\d+)", version.stdout)
+    return bool(match and tuple(map(int, match.groups())) >= (8, 4))
+
+
+def proxy_request(part, path, method, timeout):
+    """Use curl 8.4+ for HTTP and TLS proxies. Never follow redirects here."""
+    key = part.scheme + "_proxy"
+    proxy = os.environ.get(key) or os.environ.get(key.upper())
+    if not proxy or not re.match(r"^https?://", proxy, re.I) or not urlsplit(proxy).hostname:
+        raise OSError("Missing trusted proxy")
+    # Keep credentials and request URLs out of argv, logs and tracebacks. Ignore
+    # personal curl configs and never silently bypass the proxy via NO_PROXY.
+    url = f"{part.scheme}://{part.hostname}{path}"
+    config = f"proxy = {json.dumps(proxy)}\nurl = {json.dumps(url)}\n"
+    args = ["curl", "-q", "--config", "-", "--noproxy", "", "--silent", "--globoff",
+            "--proto", "=http,https", "--max-time", f"{max(0.001, timeout):.3f}",
+            "--max-filesize", "1", "--output", os.devnull,
+            "--user-agent", "RebornCodingLife-LinkCheck/1.0",
+            "--write-out", "%{response_code}\n%header{location}"]
+    if method == "HEAD":
+        args.append("--head")
+    try:
+        result = subprocess.run(args, input=config.encode(), capture_output=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise TimeoutError from None
+    if result.returncode == 28:
+        raise TimeoutError
+    if result.returncode in (35, 60):
+        raise ssl.SSLError
+    # 63 means curl stopped before downloading the body as requested.
+    code, _, location = result.stdout.partition(b"\n")
+    if result.returncode not in (0, 63) or not code.isdigit() or int(code) == 0:
+        raise OSError("Proxy request failed")
+    return int(code), location.decode("latin-1") or None
+
+
+def request(url, method, timeout, trusted_proxy=False):
     part = urlsplit(url)
     secure = part.scheme == "https"
     port = 443 if secure else 80
     ip = public_ip(part.hostname, port)
+    path = quote(part.path, safe="/%:@!$&'()*+,;=-._~")
+    if part.query:
+        path += "?" + quote(part.query, safe="/%?:@!$&'()*+,;=-._~")
+    if trusted_proxy:
+        return proxy_request(part, path, method, timeout)
     conn = http.client.HTTPConnection(part.hostname, port, timeout=timeout)
     try:
         conn.sock = socket.create_connection((ip, port), timeout)
         if secure:
             conn.sock = ssl.create_default_context().wrap_socket(
                 conn.sock, server_hostname=part.hostname)
-        path = quote(part.path, safe="/%:@!$&'()*+,;=-._~")
-        if part.query:
-            path += "?" + quote(part.query, safe="/%?:@!$&'()*+,;=-._~")
         conn.request(method, path, headers={"User-Agent": "RebornCodingLife-LinkCheck/1.0",
                                             "Connection": "close"})
         with conn.getresponse() as response:
@@ -149,10 +194,11 @@ def classify(code):
 
 
 class Monitor:
-    def __init__(self, timeout, budget, delay):
+    def __init__(self, timeout, budget, delay, trusted_proxy=False):
         self.timeout = timeout
         self.deadline = time.monotonic() + budget
         self.delay = delay
+        self.trusted_proxy = trusted_proxy
         self.ready = defaultdict(float)
         self.locks = defaultdict(threading.Lock)
         self.paused = set()
@@ -178,7 +224,7 @@ class Monitor:
                     if remaining <= 0:
                         return "budget", None
                     self.ready[host] = time.monotonic() + self.delay
-                    code, location = request(url, method, min(self.timeout, remaining))
+                    code, location = request(url, method, min(self.timeout, remaining), self.trusted_proxy)
                     if code == 429:
                         self.paused.add(host)
                 # Some servers don't implement HEAD or return misleading 404s.
@@ -246,6 +292,8 @@ class Monitor:
         while not results.empty():
             url, status, code = results.get()
             records[url].update(status=status, code=code)
+            if status == "not_found":
+                records[url]["confirmed_by"] = "GET"
         return list(records.values())
 
 
@@ -264,7 +312,14 @@ def main():
     parser.add_argument("--budget", type=float, default=1200)
     parser.add_argument("--delay", type=float, default=1)
     parser.add_argument("--workers", type=int, default=6)
+    parser.add_argument(
+        "--trusted-proxy", action="store_true",
+        help="Use HTTP_PROXY/HTTPS_PROXY via curl 8.4+ after local public IPv4 checks. "
+             "The proxy resolves names independently; only use a trusted proxy that "
+             "blocks private destinations. No direct fallback.")
     args = parser.parse_args()
+    if args.trusted_proxy and not proxy_available():
+        parser.error("Trusted proxy mode requires curl 8.4 or later")
     if not (0 < args.timeout <= 60 and 0 < args.budget <= 3600 and
             0.25 <= args.delay <= 60 and 1 <= args.workers <= 12):
         parser.error("Invalid timeout, budget, delay or worker limit")
@@ -272,13 +327,16 @@ def main():
            for path in (args.dist, ROOT / "public")):
         parser.error("Keep reports outside the published site")
     try:
-        monitor = Monitor(args.timeout, args.budget, args.delay)
+        monitor = Monitor(args.timeout, args.budget, args.delay, args.trusted_proxy)
         pages, refs = collect(args.dist)
         links = monitor.run(refs, args.workers)
-        summary = {"pages": pages, "unique": len(links),
-                   "counts": Counter(link["status"] for link in links)}
+        counts = Counter(link["status"] for link in links)
+        summary = {"pages": pages, "unique": len(links), "counts": counts,
+                   "no_success": not counts["ok"]}
         save(args.report, {"summary": summary, "links": links})
         print(json.dumps(summary, sort_keys=True))
+        if summary["no_success"]:
+            raise SystemExit(1)
     except (OSError, ValueError):
         parser.error("Cannot read built pages or write private report")
 

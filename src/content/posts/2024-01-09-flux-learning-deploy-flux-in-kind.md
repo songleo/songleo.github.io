@@ -99,7 +99,7 @@ $ curl www.private-cloud.com/podinfo
 }
 ```
 
-应用已经成功部署，可以成功访问。现在就可以修改 https://github.com/songleo/podinfo 中应用配置，flux会自动检查并更新应用。比如你可以修改deployment的replicas为1，然后提交修改到repo，flux回自动更新应用deployment。
+应用已经成功部署，可以成功访问。示例仓库 `https://github.com/songleo/podinfo` 已无法公开访问，复现时请把上面命令中的 `--url` 换成自己的 podinfo 仓库地址。试着把 deployment 的 replicas 改为 1 并提交到仓库，flux 会自动检查并更新应用。
 
 ```
 $ git add -A && git commit -m "change replicas to 1"

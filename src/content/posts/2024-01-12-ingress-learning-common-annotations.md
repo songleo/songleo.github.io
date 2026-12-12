@@ -30,7 +30,7 @@ tags: ["kubernetes", "最佳实践", "学习笔记"]
 
 ## nginx.ingress.kubernetes.io/app-root: "test"
 
-这意味着当用户访问Ingress所代理的根路径（即"/"）时，Ingress会自动将请求重定向到"/test"路径。例如，如果用户尝试访问你的网站根路径（如 http://yourwebsite.com/ ），他们会被自动重定向到 http://yourwebsite.com/test 。这样可以确保用户总是访问到正确的入口页面，即使他们直接访问根路径。这个注解特别适用于应用程序的主页不在根路径或者需要特定入口的场景。
+这意味着当用户访问Ingress所代理的根路径（即"/"）时，Ingress会自动将请求重定向到"/test"路径。例如，如果用户尝试访问你的网站根路径（如 `http://example.com/` ），他们会被自动重定向到 `http://example.com/test` 。这样可以确保用户总是访问到正确的入口页面，即使他们直接访问根路径。这个注解特别适用于应用程序的主页不在根路径或者需要特定入口的场景。
 
 ### ref
 

@@ -58,8 +58,8 @@ jobs:
 
 具体action配置参考：
 
-- https://github.com/songleo/private-cloud/blob/main/.github/workflows/shell-lint.yml
-- https://github.com/songleo/private-cloud/blob/main/.github/workflows/yaml-lint.yml
+- [shell-lint.yml](https://github.com/songleo/private-cloud/blob/95c0f7646de1913be110c30dba85ffb6f54419f9/.github/workflows/shell-lint.yml)
+- [yaml-lint.yml](https://github.com/songleo/private-cloud/blob/95c0f7646de1913be110c30dba85ffb6f54419f9/.github/workflows/yaml-lint.yml)
 
 ### 参考
 

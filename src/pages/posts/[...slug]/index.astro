@@ -77,7 +77,19 @@ const {
   hideEditPost,
 } = post.data;
 
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const sections = headings.filter(
+  heading => heading.slug && heading.text.trim()
+);
+const topDepth = Math.min(...sections.map(heading => heading.depth));
+const outline = sections.filter(heading => heading.depth <= topDepth + 1);
+const showOutline =
+  outline.length >= 5 &&
+  !sections.some(heading =>
+    /^(?:文章目录|目录|table of contents|toc|contents)$/i.test(
+      heading.text.trim()
+    )
+  );
 
 let ogImageUrl: string | undefined;
 
@@ -128,6 +140,33 @@ const ogImage = ogImageUrl ? new URL(ogImageUrl, Astro.site).href : undefined;
       </span>
       <EditPost {hideEditPost} {post} class="max-sm:hidden" />
     </div>
+
+    {
+      showOutline && (
+        <details
+          data-pagefind-ignore
+          class="border-border mt-6 rounded-md border px-4"
+        >
+          <summary class="text-accent cursor-pointer py-3 font-medium">
+            {t.post.contents}
+          </summary>
+          <nav aria-label={t.post.contents}>
+            <ul class="mb-4">
+              {outline.map(heading => (
+                <li class:list={[{ "ms-5": heading.depth > topDepth }]}>
+                  <a
+                    class="hover:text-accent block py-1.5 wrap-anywhere underline-offset-4 hover:underline"
+                    href={`#${encodeURIComponent(heading.slug)}`}
+                  >
+                    {heading.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </details>
+      )
+    }
 
     <article
       id="article"

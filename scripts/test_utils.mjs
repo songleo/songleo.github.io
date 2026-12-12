@@ -79,7 +79,7 @@ test("archive grouping is independent of the build machine timezone", () => {
   }
 });
 
-test("tag deduplication keeps first labels, sorting and publication filtering", () => {
+test("tags count each published post once per slug and retain the first label", () => {
   const { getUniqueTags } = loadUtility("getUniqueTags");
   const post = (tags, overrides = {}) => ({
     data: { tags, pubDatetime: new Date("2020-01-01T00:00:00Z"), ...overrides },
@@ -92,9 +92,9 @@ test("tag deduplication keeps first labels, sorting and publication filtering", 
   ];
   const original = structuredClone(posts);
   assert.deepEqual(getUniqueTags(posts), [
-    { tag: "学习笔记", tagName: "学习笔记" },
-    { tag: "astro", tagName: "Astro" },
-    { tag: "python", tagName: "Python" },
+    { tag: "学习笔记", tagName: "学习笔记", count: 2 },
+    { tag: "astro", tagName: "Astro", count: 1 },
+    { tag: "python", tagName: "Python", count: 2 },
   ]);
   assert.deepEqual(posts, original);
   assert.deepEqual(getUniqueTags([]), []);

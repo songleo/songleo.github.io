@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build && pagefind --site dist",
+    "build": "python scripts/check_public.py && astro check && astro build && pagefind --site dist",
     "preview": "astro preview",
     "sync": "astro sync",
     "astro": "astro",
@@ -16,7 +16,7 @@
     "format": "prettier --write .",
     "lint": "eslint .",
     "check:browser": "node --test scripts/test_browser.mjs",
-    "check:unit": "node --test scripts/test_browser.mjs scripts/test_utils.mjs",
+    "check:unit": "node --test scripts/test_*.mjs",
     "check:content": "python -m unittest discover -s scripts -p 'test_*.py' && python scripts/check_content.py",
     "check:links": "python scripts/check_external.py --report .external-links.json",
     "check:lighthouse": "python scripts/lighthouse_report.py"

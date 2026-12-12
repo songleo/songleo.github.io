@@ -7,7 +7,7 @@ import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
 import Tag from "@/components/Tag.astro";
 import { getUniqueTags } from "@/utils/getUniqueTags";
-import { useTranslations } from "@/i18n";
+import { tplStr, useTranslations } from "@/i18n";
 import config from "@/config";
 
 const posts = await getCollection("posts", ({ data }) => !data.draft);
@@ -26,10 +26,54 @@ const t = useTranslations(locale);
   <Breadcrumb />
 
   <Main pageTitle={t.pages.tagsTitle} pageDesc={t.pages.tagsDesc}>
-    <ul class="flex flex-wrap gap-6">
-      {tags.map(({ tag, tagName }) => <Tag {tag} {tagName} />)}
+    <div id="tag-filter" class="mb-6" hidden>
+      <label for="tag-query" class="sr-only">{t.pages.tagFilter}</label>
+      <input
+        id="tag-query"
+        type="search"
+        placeholder={t.pages.tagFilter}
+        aria-controls="tag-list"
+        class="border-muted-foreground bg-background focus-visible:outline-accent w-full rounded-md border p-3 focus-visible:outline-2 focus-visible:outline-offset-2"
+      />
+      <p
+        class="text-muted-foreground mt-2 text-sm"
+        role="status"
+        data-count={t.pages.tagCount}
+        data-empty={t.a11y.noResults}
+      >
+        {tplStr(t.pages.tagCount, { count: tags.length })}
+      </p>
+    </div>
+    <ul id="tag-list" class="flex flex-wrap gap-x-6 gap-y-4">
+      {tags.map(tag => <Tag {...tag} />)}
     </ul>
   </Main>
 
   <Footer />
 </Layout>
+
+<script>
+  import { tplStr } from "@/i18n/format";
+
+  document.addEventListener("astro:page-load", () => {
+    const filter = document.getElementById("tag-filter");
+    if (!filter?.hidden) return;
+    const input = filter.querySelector("input")!;
+    const status = filter.querySelector("p")!;
+    const tags = document.querySelectorAll<HTMLElement>("#tag-list [data-tag]");
+    function update() {
+      const query = input.value.trim().toLowerCase();
+      let count = 0;
+      for (const tag of tags) {
+        tag.hidden = !tag.dataset.tag!.toLowerCase().includes(query);
+        if (!tag.hidden) count++;
+      }
+      status.textContent = count
+        ? tplStr(status.dataset.count!, { count })
+        : status.dataset.empty!;
+    }
+    filter.hidden = false;
+    input.addEventListener("input", update);
+    update();
+  });
+</script>

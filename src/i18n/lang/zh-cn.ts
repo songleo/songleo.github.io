@@ -19,6 +19,7 @@ export default {
     backToTop: "返回顶部",
     goBack: "返回",
     editPage: "编辑文章",
+    contents: "文章目录",
     relatedPosts: "相关文章",
     previousPost: "上一篇",
     nextPost: "下一篇",
@@ -41,6 +42,8 @@ export default {
   pages: {
     tagTitle: "标签",
     tagDesc: "使用该标签的全部文章",
+    tagFilter: "筛选标签",
+    tagCount: "共 {{count}} 个标签",
     tagsTitle: "标签",
     tagsDesc: "浏览博客使用的全部标签。",
     postsTitle: "文章",

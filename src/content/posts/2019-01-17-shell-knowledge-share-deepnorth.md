@@ -74,4 +74,4 @@ tags: ["shell", "学习笔记"]
 ### 9 附录
 
 - shell技巧分享：https://www.jianshu.com/c/b16afef15196
-- 我的bash配置：https://github.com/songleo/bashrc/blob/master/my_bashrc.sh
+- 我的bash配置原地址 `https://github.com/songleo/bashrc/blob/master/my_bashrc.sh` 已无法公开访问。

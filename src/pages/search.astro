@@ -94,10 +94,38 @@ const t = useTranslations(locale);
     let timer: number;
     const active = (id: number) => id === revision && form.isConnected;
 
+    // Keep the expansion local to this tab; a shared URL should not preload
+    // dozens of result fragments or move focus to a previously clicked item.
+    const positionKey = "search-position";
+    function takePosition() {
+      try {
+        const raw = sessionStorage.getItem(positionKey);
+        if (!raw) return;
+        sessionStorage.removeItem(positionKey);
+        const { url, count, index } = JSON.parse(raw);
+        if (
+          url === window.location.href &&
+          Number.isSafeInteger(count) &&
+          Number.isSafeInteger(index) &&
+          index >= 0 &&
+          index < count
+        )
+          return { count, index };
+      } catch {
+        // The URL alone still restores the search if storage is unavailable.
+      }
+    }
+
+    const position = takePosition();
+
     async function showMore(id: number) {
       more.disabled = true;
       const offset = list.childElementCount;
-      const batch = matches.slice(offset, offset + pageSize);
+      const previous = id === 1 && offset === 0 ? position : undefined;
+      const batch = matches.slice(
+        offset,
+        offset + (previous?.count ?? pageSize)
+      );
       try {
         const articles = await Promise.all(batch.map(result => result.data()));
         if (!active(id)) return;
@@ -113,7 +141,8 @@ const t = useTranslations(locale);
           item.append(link, summary);
           list.append(item);
         }
-        if (offset) list.children[offset]?.querySelector("a")?.focus();
+        if (offset || previous)
+          list.children[previous?.index ?? offset]?.querySelector("a")?.focus();
         status.textContent = matches.length
           ? tplStr(labels.count!, { count: matches.length })
           : labels.empty!;
@@ -173,6 +202,22 @@ const t = useTranslations(locale);
       if (!(event as InputEvent).isComposing) update();
     });
     input.addEventListener("compositionend", update);
+    list.addEventListener("click", event => {
+      const link = event.target;
+      if (!(link instanceof HTMLAnchorElement)) return;
+      try {
+        sessionStorage.setItem(
+          positionKey,
+          JSON.stringify({
+            url: window.location.href,
+            count: list.childElementCount,
+            index: [...list.children].indexOf(link.parentElement!),
+          })
+        );
+      } catch {
+        // The search itself works without storage.
+      }
+    });
     more.addEventListener("click", () => showMore(revision));
     window.addEventListener("hashchange", restore);
     document.addEventListener(

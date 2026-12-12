@@ -1,6 +1,6 @@
 ---
 title: "openshift安装vault"
-description: "将vault的helm repo克隆到本地，并checkout到最新版本v0.18.0："
+description: "使用 helm 在 openshift 上部署 vault，完成初始化、解封并测试键值存储。"
 pubDatetime: 2022-01-12T00:12:05+08:00
 tags: ["openshift", "vault", "部署", "云原生"]
 ---
@@ -14,7 +14,7 @@ $ ./get_helm.sh
 
 ### 安装vault
 
-将vault的helm repo克隆到本地，并checkout到最新版本v0.18.0：
+将vault的helm repo克隆到本地，以下示例使用 v0.18.0：
 
 ```
 $ git clone https://github.com/hashicorp/vault-helm.git
@@ -37,7 +37,7 @@ ui:
 ```
 $ kubectl create namespace vault
 $ helm install vault . -n vault
-$ helm status vault
+$ helm status vault -n vault
 ```
 
 查看vault pod，会发现pod没有正常运行，是因为vault需要初始化和解封才能使用：
@@ -49,18 +49,18 @@ vault-0                                 0/1     Running   0          5m4s
 vault-agent-injector-5bcd77b757-fdbmf   1/1     Running   0          5m4s
 ```
 
-进入vault pod初始化和解封vault：
+进入 vault pod 初始化并解封。下方输出仅展示格式，实际解封密钥应由不同的保管人分别保管。不要把密钥或初始根令牌写入命令历史、终端日志或文档。
 
 ```
-$ k exec -it vault-0 -- /bin/sh
+$ kubectl exec -n vault -it vault-0 -- /bin/sh
 / $ vault operator init
-Unseal Key 1: JARc0mJEWYp1yBcZP8D5YafP0HnugiUmTw+StK+uEzQL
-Unseal Key 2: e0O1/SzWuya0RZ73R3qnDN+sNqvJEgURQfFp3/m6omh2
-Unseal Key 3: K7xdTB5Hv8xgyEUZPm64ZJG/Iof8RTiXm3BjAVF/hRGD
-Unseal Key 4: +AsMO/4+cJdcKl9YIbqvRpPizfeCsw9eevKy774R9ixu
-Unseal Key 5: 36h+/LXye45qfD8Fugad2tXNT4Q3bxx392rpwiCjoHb/
+Unseal Key 1: <unseal-key-1>
+Unseal Key 2: <unseal-key-2>
+Unseal Key 3: <unseal-key-3>
+Unseal Key 4: <unseal-key-4>
+Unseal Key 5: <unseal-key-5>
 
-Initial Root Token: s.Fh3XkXxzxJmJmEIlKkNkfVDe
+Initial Root Token: <initial-root-token>
 
 Vault initialized with 5 key shares and a key threshold of 3. Please securely
 distribute the key shares printed above. When the Vault is re-sealed,
@@ -72,9 +72,9 @@ reconstruct the master key, Vault will remain permanently sealed!
 
 It is possible to generate new unseal keys, provided you have a quorum of
 existing unseal keys shares. See "vault operator rekey" for more information.
-/ $ vault operator unseal JARc0mJEWYp1yBcZP8D5YafP0HnugiUmTw+StK+uEzQL
-/ $ vault operator unseal e0O1/SzWuya0RZ73R3qnDN+sNqvJEgURQfFp3/m6omh2
-/ $ vault operator unseal K7xdTB5Hv8xgyEUZPm64ZJG/Iof8RTiXm3BjAVF/hRGD
+/ $ vault operator unseal
+/ $ vault operator unseal
+/ $ vault operator unseal
 $ k get po -n vault
 NAME                                    READY   STATUS    RESTARTS   AGE
 vault-0                                 1/1     Running   0          10m
@@ -85,24 +85,11 @@ vault-agent-injector-5bcd77b757-fdbmf   1/1     Running   0          10m
 
 ### 测试vault
 
-先登录到vault：
+先按提示登录 vault。日常操作应使用权限受限的身份，完成初始化和权限配置后及时吊销初始根令牌。
 
 ```
-$ k exec -it vault-0 -- /bin/sh
-/ $ vault login s.Fh3XkXxzxJmJmEIlKkNkfVDe
-Success! You are now authenticated. The token information displayed below
-is already stored in the token helper. You do NOT need to run "vault login"
-again. Future Vault requests will automatically use this token.
-
-Key                  Value
----                  -----
-token                s.Fh3XkXxzxJmJmEIlKkNkfVDe
-token_accessor       F9a5FtCSi75rxDAKPbr5I2EN
-token_duration       ∞
-token_renewable      false
-token_policies       ["root"]
-identity_policies    []
-policies             ["root"]
+$ kubectl exec -n vault -it vault-0 -- /bin/sh
+/ $ vault login -no-print
 ```
 
 创建secret测试vault：

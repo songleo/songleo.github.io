@@ -2,7 +2,9 @@
 
 import argparse
 import collections
+import gzip
 import json
+import re
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
@@ -178,9 +180,50 @@ def check(dist, exceptions):
     return pages, findings, unexpected, stale
 
 
-def check_discovery(dist, pages):
+def search_enabled(config):
+    # AstroPaper defaults to Pagefind. Only an explicit opt-out in the site
+    # config can disable this check, never a missing page or missing markup.
+    return not re.search(r"^\s*search\s*:\s*false\s*(?:,|$)", config, re.MULTILINE)
+
+
+def check_search(dist, pages, article_count):
+    search = pages.get("search/index.html")
+    if not search:
+        raise ValueError("Missing search/index.html")
+    if not any(tag == "form" and attrs.get("id") == "pagefind-search" and
+               attrs.get("data-module") == "/pagefind/pagefind.js" for tag, attrs in search.elements):
+        raise ValueError("Missing or misconfigured Pagefind search form")
+    if not any(tag == "input" and attrs.get("id") == "search-input" and
+               attrs.get("type") == "search" for tag, attrs in search.elements):
+        raise ValueError("Missing Pagefind search input")
+
+    root = dist / "pagefind"
+    entry = json.loads((root / "pagefind-entry.json").read_text(encoding="utf-8"))
+    language = entry.get("languages", {}).get("zh-cn", {})
+    count = language.get("page_count")
+    if count != article_count:
+        raise ValueError(f"Expected {article_count} articles in Chinese search, got {count}")
+    metadata = root / f"pagefind.{language.get('hash')}.pf_meta"
+    wasm = root / f"wasm.{language.get('wasm') or 'unknown'}.pagefind"
+    for asset in (root / "pagefind.js", root / "pagefind-worker.js", wasm, metadata):
+        if not asset.is_file() or not asset.stat().st_size:
+            raise ValueError(f"Missing or empty Pagefind asset: {asset.name}")
+
+    # Pagefind 1.x embeds chunk names in the compressed language metadata.
+    # Verify the referenced files, so stale files cannot mask a missing chunk.
+    chunks = set(re.findall(rb"zh-cn_[0-9a-f]+", gzip.decompress(metadata.read_bytes())))
+    fragments = list((root / "fragment").glob("zh-cn_*.pf_fragment"))
+    indexes = list((root / "index").glob("zh-cn_*.pf_index"))
+    present = {file.stem.encode() for file in fragments + indexes
+               if file.is_file() and file.stat().st_size}
+    if len(fragments) != article_count or not indexes or chunks != present:
+        raise ValueError("Incomplete Pagefind index or article fragments")
+
+
+def check_discovery(dist, pages, *, require_search=True):
     """Compare generated XML with published HTML, without network access."""
     indexable, articles = set(), set()
+    article_dates = {}
     for file, page in pages.items():
         if any(tag == "meta" and attrs.get("name") == "robots" and
                "noindex" in attrs.get("content", "") for tag, attrs in page.elements):
@@ -190,16 +233,22 @@ def check_discovery(dist, pages):
         if any(tag == "meta" and attrs.get("property") == "og:type" and
                attrs.get("content") == "article" for tag, attrs in page.elements):
             articles.add(route)
+            times = {attrs.get("property"): attrs.get("content") for tag, attrs in page.elements
+                     if tag == "meta" and attrs.get("property", "").startswith("article:")}
+            if not times.get("article:published_time"):
+                raise ValueError(f"Missing publication date for {route}")
+            article_dates[route] = times.get("article:modified_time") or times["article:published_time"]
 
-    search = pages.get("search/index.html")
-    if search and "pagefind-search" in search.ids:
-        entry = json.loads((dist / "pagefind/pagefind-entry.json").read_text(encoding="utf-8"))
-        count = entry["languages"].get("zh-cn", {}).get("page_count")
-        if count != len(articles) or not (dist / "pagefind/pagefind.js").is_file():
-            raise ValueError(f"Expected {len(articles)} articles in Chinese search, got {count}")
+    if require_search:
+        check_search(dist, pages, len(articles))
 
-    sitemap = [unquote(loc.text or "") for path in dist.glob("sitemap-[0-9]*.xml")
-               for loc in ET.parse(path).findall("./{*}url/{*}loc")]
+    sitemap = []
+    for path in dist.glob("sitemap-[0-9]*.xml"):
+        for url in ET.parse(path).findall("./{*}url"):
+            loc = unquote(url.findtext("{*}loc") or "")
+            sitemap.append(loc)
+            if loc in articles and url.findtext("{*}lastmod") != article_dates[loc]:
+                raise ValueError(f"sitemap lastmod differs from article date for {loc}")
     feed = [unquote(item.findtext("link") or "")
             for item in ET.parse(dist / "rss.xml").findall("./channel/item")]
     for label, expected, entries in (("sitemap", indexable, sitemap), ("rss", articles, feed)):
@@ -220,7 +269,8 @@ def main():
     try:
         exceptions = json.loads(args.exceptions.read_text(encoding="utf-8"))
         pages, findings, unexpected, stale = check(args.dist, exceptions)
-        check_discovery(args.dist, pages)
+        config = (ROOT / "astro-paper.config.ts").read_text(encoding="utf-8")
+        check_discovery(args.dist, pages, require_search=search_enabled(config))
     except (ValueError, OSError, ET.ParseError) as error:
         print(f"ERROR: {error}")
         return 1

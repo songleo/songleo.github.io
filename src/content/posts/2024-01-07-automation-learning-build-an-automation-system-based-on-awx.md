@@ -52,7 +52,7 @@ ingress-nginx-controller-864894d997-q5bvn   1/1     Running     0          6m56s
 
 ### 访问awx
 
-安装awx时指定了用户名和密码为admin/admin，方便测试使用。并且通过ingress方式暴露服务，并指定了ingress path和hostname，awx cr如下：
+安装awx时通过 Secret 设置管理员密码。请在本地替换示例密码，不要把真实密码提交到仓库。通过 ingress 暴露服务时，还要指定 path 和 hostname，awx 配置如下：
 
 ```
 $ cat awx/awx.yaml
@@ -69,7 +69,7 @@ spec:
   ingress_path: /awx
   ingress_annotations: |
     kubernetes.io/ingress.class: nginx
-  hostname: www.automation-system.com
+  hostname: automation.example.com
 ---
 apiVersion: v1
 kind: Secret
@@ -77,30 +77,30 @@ metadata:
   name: awx-admin-password
   namespace: awx
 stringData:
-  password: admin
+  password: "<your-admin-password>"
 ```
 
-如果你在本机/etc/hosts文件添加了相应的hostname和ip映射，例如：
+在本机 `/etc/hosts` 文件中添加域名和 ip 映射，把示例中的 `192.0.2.40` 换成实际的 ingress 地址：
 
 ```
 $ cat /etc/hosts | grep automation
-192.168.0.106 www.automation-system.com
+192.0.2.40 automation.example.com
 ```
 
-现在就可以通过访问：http://www.automation-system.com/awx/#/home 登录awx。你也可以在命令行验证awx服务状态：
+现在就可以访问 `http://automation.example.com/awx/#/home` 登录 awx。你也可以在命令行验证awx服务状态：
 
 ```
-$ curl -s http://www.automation-system.com/awx/api/v2/ping/ | jq .
+$ curl -s http://automation.example.com/awx/api/v2/ping/ | jq .
 {
   "ha": false,
   "version": "23.6.0",
   "active_node": "awx-web-854949c456-sghg7",
-  "install_uuid": "2bb6183a-2ca0-426d-b4d5-2d35280eb81b",
+  "install_uuid": "<install_uuid>",
   "instances": [
     {
       "node": "awx-task-58fd4c5c84-fm8j5",
       "node_type": "control",
-      "uuid": "a03703f2-f1f5-42b8-9e51-ba66d173e153",
+      "uuid": "<uuid>",
       "heartbeat": "2024-01-07T00:53:21.513707Z",
       "capacity": 160,
       "version": "23.6.0"

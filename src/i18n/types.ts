@@ -17,6 +17,7 @@ export interface UIStrings {
     backToTop: string;
     goBack: string;
     editPage: string;
+    contents: string;
     relatedPosts: string;
     previousPost: string;
     nextPost: string;
@@ -42,6 +43,8 @@ export interface UIStrings {
 
     tagsTitle: string;
     tagsDesc: string;
+    tagFilter: string;
+    tagCount: string;
 
     postsTitle: string;
     postsDesc: string;

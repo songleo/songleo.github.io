@@ -10,6 +10,32 @@ const productionHost = new URL(config.site.url).hostname;
       window.dataLayer.push(arguments);
     };
     window.gtag("js", new Date());
+    // Drop query strings and fragments, including on client-side navigation.
+    // Only retain the origin for sites outside the blog.
+    function setPage(page, referrer) {
+      let source = "";
+      if (referrer) {
+        try {
+          const url = new URL(referrer);
+          if (url.protocol === "https:" || url.protocol === "http:") {
+            source =
+              url.origin === location.origin
+                ? url.origin + url.pathname
+                : url.origin;
+          }
+        } catch {
+          // Missing or malformed referrers are treated as direct visits.
+        }
+      }
+      window.gtag("set", {
+        page_location: page.origin + page.pathname,
+        page_referrer: source,
+      });
+    }
+    setPage(location, document.referrer);
+    document.addEventListener("astro:before-swap", event => {
+      setPage(event.to, event.from);
+    });
     window.gtag("config", "G-RX2PH032HG");
     const tag = document.createElement("script");
     tag.async = true;

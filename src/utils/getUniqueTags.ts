@@ -6,6 +6,7 @@ import config from "@/config";
 type Tag = {
   tag: string;
   tagName: string;
+  count: number;
 };
 
 /**
@@ -18,9 +19,14 @@ type Tag = {
 export function getUniqueTags(posts: CollectionEntry<"posts">[]) {
   const tags = new Map<string, Tag>();
   for (const post of posts.filter(postFilter)) {
+    const seen = new Set<string>();
     for (const tagName of post.data.tags) {
       const tag = slugifyStr(tagName);
-      if (!tags.has(tag)) tags.set(tag, { tag, tagName });
+      if (seen.has(tag)) continue;
+      seen.add(tag);
+      const existing = tags.get(tag);
+      if (existing) existing.count++;
+      else tags.set(tag, { tag, tagName, count: 1 });
     }
   }
   return [...tags.values()].sort((tagA, tagB) =>

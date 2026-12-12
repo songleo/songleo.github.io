@@ -13,7 +13,7 @@ ansible-saas customer create -b new-br
 ### rosa删除集群
 
 ```
-rosa delete cluster -c cus-wub898 --best-effort
+rosa delete cluster -c "$CLUSTER_NAME" --best-effort
 ```
 
 ### 登录集群
@@ -42,8 +42,10 @@ ansible-saas customer delete -f SUBSCRIPTION_ID
 
 ### 获取权限
 
+将 `ROLE_ARN` 设为已获授权的角色 ARN。以下命令的输出含临时凭据，请勿保存到日志或提交到 git。
+
 ```
-aws sts assume-role --role-arn "arn:aws:iam::123456789012:role/example-role" --role-session-name AWSCLI-Session
+aws sts assume-role --role-arn "$ROLE_ARN" --role-session-name demo-session
 
 export AWS_ACCESS_KEY_ID=RoleAccessKeyID
 export AWS_SECRET_ACCESS_KEY=RoleSecretKey
@@ -73,6 +75,6 @@ source .venv/bin/activate
 lkinit
 python3 aws-saml.py
 aws --profile saml sts get-caller-identity
-INSTANCE_NAME=cus-sslidev4 AWS_REGION=us-east-1 make login-to-instance
+INSTANCE_NAME=example-instance AWS_REGION=us-east-1 make login-to-instance
 aws s3 ls --profile saml
 ```

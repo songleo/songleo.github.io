@@ -19,28 +19,45 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: "24"
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - name: Mobile Lighthouse scores
-        run: pnpm check:lighthouse | tee -a "$GITHUB_STEP_SUMMARY"
+        run: pnpm --silent check:lighthouse | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash
       - name: Check external links without publishing destinations
         if: ${{ !cancelled() && hashFiles('dist/index.html') != '' }}
         shell: bash
         run: |
-          pnpm check:links | tee -a "$GITHUB_STEP_SUMMARY"
+          # A run with zero successful requests still writes a useful report.
+          result=0
+          pnpm --silent check:links || result=$?
+          test -f .external-links.json
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          import json, re
+          import json, re, sys
           from pathlib import Path
-          rows = json.loads(Path(".external-links.json").read_text())["links"]
-          for row in rows:
-              if row["status"] == "not_found":
-                  for entry in row["sources"]:
-                      page = re.sub(r"[^a-zA-Z0-9./_-]", "", entry["source"])
-                      print(f"- {row['code']} in `{page}`, external link #{entry['occurrence']}")
+          report = json.loads(Path(".external-links.json").read_text())
+          counts = report["summary"]["counts"]
+          print("## External links\n\n| Status | Count |\n|---|---:|")
+          for status, count in sorted(counts.items()):
+              print(f"| {status} | {count} |")
+          broken = [row for row in report["links"] if row["status"] == "not_found"
+                    and row.get("confirmed_by") == "GET" and row["code"] in (404, 410)]
+          if broken:
+              print(f"::warning title=Broken external links::{len(broken)} destinations returned 404 or 410 on GET. See the summary for source pages.", file=sys.stderr)
+              print("\n### Confirmed 404 or 410\n")
+          for row in broken:
+              for entry in row["sources"]:
+                  page = re.sub(r"[^a-zA-Z0-9./_-]", "", entry["source"])
+                  print(f"- {row['code']} in `{page}`, external link #{int(entry['occurrence'])}")
           PY
+          exit "$result"
+      - name: Highlight incomplete checks
+        if: failure()
+        run: |
+          echo "::error title=Weekly blog checks failed::At least one check failed. Review failed steps before relying on this report."
+          echo "### Incomplete report — see failed steps in the workflow log." >> "$GITHUB_STEP_SUMMARY"

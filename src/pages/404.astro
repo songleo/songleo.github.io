@@ -26,12 +26,27 @@ const t = useTranslations(locale);
       <h1 class="text-accent text-9xl font-bold">404</h1>
       <span aria-hidden="true"> ¯\_(ツ)_/¯ </span>
       <p class="mt-4 text-2xl sm:text-3xl">{t.notFound.message}</p>
-      <LinkButton
-        href={getRelativeLocaleUrl(locale, "")}
-        class="my-6 text-lg underline decoration-dashed underline-offset-8"
+      <div
+        class="my-6 flex flex-wrap justify-center gap-x-6 gap-y-3 text-lg underline decoration-dashed underline-offset-8"
       >
-        {t.notFound.goHome}
-      </LinkButton>
+        {
+          config.features.search !== false && (
+            <LinkButton href={getRelativeLocaleUrl(locale, "search")}>
+              {t.nav.search}
+            </LinkButton>
+          )
+        }
+        {
+          config.features.showArchives && (
+            <LinkButton href={getRelativeLocaleUrl(locale, "archives")}>
+              {t.nav.archives}
+            </LinkButton>
+          )
+        }
+        <LinkButton href={getRelativeLocaleUrl(locale, "")}>
+          {t.notFound.goHome}
+        </LinkButton>
+      </div>
     </div>
   </main>
 

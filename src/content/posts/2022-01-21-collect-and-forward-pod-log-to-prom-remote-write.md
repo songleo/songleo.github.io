@@ -31,11 +31,11 @@ $ helm install vector vector/vector \
 pod会打印很多格式的日志，这里只关注apache格式的日志。
 
 ```
-10.244.0.142 - admin [13/Dec/2021:12:20:36 +0000] "GET /api/v2/metrics/ HTTP/1.1" 200 7983 "http://10.244.2.22:8052/api/v2/metrics" "Prometheus/2.26.1" "-"
+192.0.2.10 - admin [13/Dec/2021:12:20:36 +0000] "GET /api/v2/metrics/ HTTP/1.1" 200 7983 "http://192.0.2.11:8052/api/v2/metrics" "Prometheus/2.26.1" "-"
 
-10.244.0.142 - admin [13/Dec/2021:12:21:35 +0000] "GET /api/v2/metrics HTTP/1.1" 301 0 "-" "Prometheus/2.26.1" "-"
+192.0.2.10 - admin [13/Dec/2021:12:21:35 +0000] "GET /api/v2/metrics HTTP/1.1" 301 0 "-" "Prometheus/2.26.1" "-"
 
-10.244.0.142 - admin [09/Dec/2021:19:32:13 +0000] "GET /api/v2/metrics/ HTTP/1.1" 500 41 "http://10.244.2.22:8052/api/v2/metrics" "Prometheus/2.26.1" "-"
+192.0.2.10 - admin [09/Dec/2021:19:32:13 +0000] "GET /api/v2/metrics/ HTTP/1.1" 500 41 "http://192.0.2.11:8052/api/v2/metrics" "Prometheus/2.26.1" "-"
 ```
 
 ## 在deployment上配置忽略部分container日志
@@ -242,12 +242,12 @@ metadata:
 
 可以从vector pod中查看打印的日志，如下：
 
-- 装换成apache标准格式日志
+- 转换成apache标准格式日志
 
 ```
 {
   "agent": "Prometheus/2.26.1",
-  "host": "10.244.0.227",
+  "host": "192.0.2.12",
   "message": "GET /api/v2/metrics HTTP/1.1",
   "method": "GET",
   "path": "/api/v2/metrics",
@@ -267,7 +267,7 @@ metadata:
   "name": "response_total",
   "tags": {
     "cluster": "aap-azure-demo",
-    "host": "10.244.0.227",
+    "host": "192.0.2.12",
     "method": "GET",
     "status": "301"
   },
@@ -284,20 +284,20 @@ metadata:
 ```
 automation_controller_web_response_total{
   cluster="aap-azure-demo",
-  host="10.244.0.227",
+  host="192.0.2.12",
   method="GET",
   receive="true",
   status="301",
-  tenant_id="d031e62c-c103-4df4-a899-3671d0236640"
+  tenant_id="example-tenant"
 }
 
 automation_controller_web_response_total{
   cluster="aap-azure-demo",
-  host="10.244.0.227",
+  host="192.0.2.12",
   method="GET",
   receive="true",
   status="500",
-  tenant_id="d031e62c-c103-4df4-a899-3671d0236640"
+  tenant_id="example-tenant"
 }
 ```
 
@@ -331,11 +331,11 @@ ALERTS{
   alertname="responseError",
   alertstate="firing",
   cluster="aap-azure-demo",
-  host="10.244.0.227",
+  host="192.0.2.12",
   method="GET",
   receive="true",
   severity="warning",
   status="500",
-  tenant_id="d031e62c-c103-4df4-a899-3671d0236640"
+  tenant_id="example-tenant"
 }
 ```

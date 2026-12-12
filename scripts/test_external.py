@@ -1,6 +1,9 @@
 """Offline tests for the advisory external link monitor."""
 import io
 import json
+import os
+import socket
+import subprocess
 import tempfile
 import threading
 import unittest
@@ -99,6 +102,60 @@ class ExternalChecks(unittest.TestCase):
             self.assertEqual("redirect_limit", monitor.Monitor(1, 1, 0).probe(URL)[0])
             self.assertEqual(2, call.call_count)
 
+    def test_proxy_needs_curl_with_body_limits(self):
+        run = self.enter_patch("subprocess.run")
+        run.side_effect = [subprocess.CompletedProcess([], 0, b"curl 8.3.0"),
+                           subprocess.CompletedProcess([], 0, b"curl 8.14.1")]
+        self.assertFalse(monitor.proxy_available())
+        self.assertTrue(monitor.proxy_available())
+
+    def test_trusted_proxy_is_opt_in_and_never_falls_back(self):
+        self.dns.return_value = [(0, 0, 0, "", ("1.1.1.1", 443))]
+        run = self.enter_patch("subprocess.run")
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(("network_error", None), monitor.Monitor(1, 1, 0, True).probe(URL))
+        run.assert_not_called()
+        self.socket.assert_not_called()
+        self.dns.reset_mock()
+        with patch.dict(os.environ, {"https_proxy": "https://user:pw@proxy:8443"}):
+            run.side_effect = [
+                subprocess.CompletedProcess([], 0, b"404\n"),
+                subprocess.CompletedProcess([], 63, b"410\n"),
+            ]
+            result = monitor.Monitor(1, 1, 0, True).run({URL: []}, 1)[0]
+            self.assertEqual("not_found", result["status"])
+            self.assertEqual(410, result["code"])
+            self.assertEqual("GET", result["confirmed_by"])
+            self.assertNotIn("pw", json.dumps(result))
+            self.assertNotIn(URL, json.dumps(result))
+            self.assertEqual(2, self.dns.call_count)
+            self.assertIn("--head", run.call_args_list[0].args[0])
+            args = run.call_args.args[0]
+            self.assertNotIn("--head", args)
+            self.assertNotIn("--location", args)
+            self.assertNotIn("--insecure", args)
+            self.assertNotIn(URL, " ".join(args))
+            self.assertNotIn("pw", " ".join(args))
+            self.assertIn(b"user:pw@proxy", run.call_args.kwargs["input"])
+            self.assertIn(URL.encode(), run.call_args.kwargs["input"])
+            self.socket.assert_not_called()
+
+    def test_proxy_still_requires_local_public_dns_on_every_hop(self):
+        run = self.enter_patch("subprocess.run")
+        run.return_value = subprocess.CompletedProcess([], 0, b"301\nhttps://other.org/")
+        self.dns.side_effect = [
+            socket.gaierror(),
+            [(0, 0, 0, "", ("1.1.1.1", 443))],
+            [(0, 0, 0, "", ("10.0.0.1", 443))],
+        ]
+        with patch.dict(os.environ, {"https_proxy": "http://proxy:8080"}):
+            worker = monitor.Monitor(1, 1, 0, True)
+            self.assertEqual(("dns_error", None), worker.probe(URL))
+            run.assert_not_called()
+            self.assertEqual(("blocked_redirect", None), worker.probe(URL))
+            run.assert_called_once()
+        self.socket.assert_not_called()
+
     def test_redirect_dns_checked_again(self):
         self.dns.side_effect = [[(0, 0, 0, "", (ip, 443))] for ip in ("1.1.1.1", "127.0.0.1")]
         self.enter_patch("ssl.create_default_context")
@@ -144,8 +201,10 @@ class ExternalChecks(unittest.TestCase):
         self.enter_patch("sys.argv", new=["check_external", "--dist", str(self.dist),
                                          "--report", str(report)])
         self.enter_patch("check_external.request", return_value=(403, None))
-        with redirect_stdout(out):
+        with redirect_stdout(out), self.assertRaises(SystemExit) as error:
             monitor.main()
+        self.assertEqual(1, error.exception.code)
+        self.assertTrue(json.loads(out.getvalue())["no_success"])
         self.assertEqual({"restricted": 1}, json.loads(out.getvalue())["counts"])
         self.assertNotIn("docs.python.org", out.getvalue())
         local = report.read_text()
@@ -153,6 +212,16 @@ class ExternalChecks(unittest.TestCase):
         self.assertNotIn("secret", local)
         self.assertIn("about/index.html", local)
         self.assertEqual(0o600, report.stat().st_mode & 0o777)
+
+    def test_partial_success_stays_advisory(self):
+        self.write("about/index.html", f'<a href="{URL}"></a><a href="https://other.org"></a>')
+        report = self.dist.parent / "private.json"
+        self.enter_patch("sys.argv", new=["check_external", "--dist", str(self.dist),
+                                         "--report", str(report)])
+        self.enter_patch("check_external.request", side_effect=[(200, None), (403, None)])
+        with redirect_stdout(io.StringIO()):
+            monitor.main()
+        self.assertFalse(json.loads(report.read_text())["summary"]["no_success"])
 
 
 if __name__ == "__main__":

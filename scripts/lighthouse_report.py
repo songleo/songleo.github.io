@@ -3,6 +3,7 @@ import functools
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -27,6 +28,10 @@ def measure(base, route):
             "--chrome-flags=--headless --disable-dev-shm-usage " + os.environ.get("LH_EXTRA_FLAGS", ""),
         ], check=True, timeout=120)
         report = json.loads(path.read_text(encoding="utf-8"))
+    print_scores(route, report)
+
+
+def print_scores(route, report):
     if report.get("runtimeError") or report["audits"]["http-status-code"]["score"] != 1:
         raise RuntimeError(f"Lighthouse failed for {route}")
     scores = []
@@ -34,7 +39,11 @@ def measure(base, route):
         if route == "/search/" and name == "seo":
             scores.append("noindex")
         else:
-            scores.append(str(round(report["categories"][name]["score"] * 100)))
+            score = round(report["categories"][name]["score"] * 100)
+            scores.append(str(score))
+            if score < 90 and os.environ.get("GITHUB_ACTIONS") == "true":
+                print(f"::warning title=Mobile Lighthouse::{route} {name} scored {score}/100 (below 90).",
+                      file=sys.stderr)
     for audit in ("largest-contentful-paint", "cumulative-layout-shift", "total-blocking-time"):
         scores.append(report["audits"][audit].get("displayValue", "—"))
     print("| " + " | ".join([route, *scores]) + " |", flush=True)

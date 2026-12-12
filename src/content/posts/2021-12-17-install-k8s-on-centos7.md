@@ -1,9 +1,11 @@
 ---
 title: "centos7安装kubernetes"
-description: "修改节点名字和/etc/hosts文件："
+description: "记录使用 kubeadm 在 centos 7 上部署 kubernetes 实验集群、配置网络并加入工作节点的步骤。"
 pubDatetime: 2021-12-17T00:12:05+08:00
 tags: ["kubernetes", "linux", "部署", "云原生"]
 ---
+以下是当时的隔离实验环境记录。centos 7 已结束维护，请勿在生产环境照搬关闭安全服务的步骤。示例地址请替换为自己节点的地址。
+
 ### 所有节点执行以下操作
 
 - 修改节点名字和/etc/hosts文件：
@@ -15,9 +17,9 @@ $ cat /etc/hosts
 127.0.0.1   localhost localhost.localdomain localhost4 localhost4.localdomain4
 ::1         localhost localhost.localdomain localhost6 localhost6.localdomain6
 
-192.168.0.150 master.ssli.com master
-192.168.0.151 node1.ssli.com node1
-192.168.0.152 node2.ssli.com node2
+192.0.2.10 master.example.com master
+192.0.2.11 node1.example.com node1
+192.0.2.12 node2.example.com node2
 ```
 
 - 关闭防火墙、selinux和swap
@@ -78,7 +80,7 @@ $ systemctl enable kubelet
 - 使用阿里云源安装kubernetes：
 
 ```
-$ kubeadm init --image-repository registry.aliyuncs.com/google_containers --kubernetes-version v1.23.1 --apiserver-advertise-address 192.168.0.150 --pod-network-cidr=10.244.0.0/16 --token-ttl 0
+$ kubeadm init --image-repository registry.aliyuncs.com/google_containers --kubernetes-version v1.23.1 --apiserver-advertise-address 192.0.2.10 --pod-network-cidr=10.244.0.0/16 --token-ttl 1h
 $ mkdir -p $HOME/.kube
 $ cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
 $ chown $(id -u):$(id -g) $HOME/.kube/config
@@ -91,10 +93,10 @@ $ k apply -f https://raw.githubusercontent.com/flannel-io/flannel/master/Documen
 
 ### node节点执行以下操作
 
-将节点加入集群，若忘记了该命令，在master节点执行`kubeadm token create --print-join-command`获取。
+在 master 节点执行 `kubeadm token create --ttl 1h --print-join-command`，在工作节点上运行返回的命令。下方仅展示命令格式，令牌和哈希值已用变量代替。
 
 ```
-$ kubeadm join 192.168.0.150:6443 --token cdqcsf.4ukbz8iyia89i1rw --discovery-token-ca-cert-hash sha256:a848db8b509cbaa0c75d8fd5ab806bc09dd0293e3ed739a6cbad8b78dd863cc4
+$ kubeadm join 192.0.2.10:6443 --token "$JOIN_TOKEN" --discovery-token-ca-cert-hash "sha256:$CA_CERT_HASH"
 ```
 
 ### 集群搭建成功
@@ -126,8 +128,8 @@ kube-system   kube-proxy-kdbvh                 1/1     Running   0          14m
 kube-system   kube-proxy-wfngx                 1/1     Running   0          50m
 kube-system   kube-scheduler-master            1/1     Running   0          92m
 $ k cluster-info
-Kubernetes control plane is running at https://192.168.0.150:6443
-CoreDNS is running at https://192.168.0.150:6443/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy
+Kubernetes control plane is running at https://192.0.2.10:6443
+CoreDNS is running at https://192.0.2.10:6443/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy
 
 To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.
 ```

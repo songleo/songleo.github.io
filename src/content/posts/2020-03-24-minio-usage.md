@@ -10,8 +10,8 @@ minio是一个对象存储服务。它兼容亚马逊s3云存储服务接口，�
 
 ```
 $ docker run -d -p 9000:9000 --rm \
-  -v /Users/ssli/mnt/data:/data \
-  -v /Users/ssli/mnt/config:/root/.minio \
+  -v "$HOME/mnt/data":/data \
+  -v "$HOME/mnt/config":/root/.minio \
   minio/minio server /data
 ```
 
@@ -55,16 +55,16 @@ mc config host add <alias> <your-s3-endpoint> <your-access-key> <your-secret-key
 ```
 
 - alias：对象存储的别名，如s3、gcs和local
-- your-s3-endpoint：对象存储的访问url，如果是aws s3输入：<https://s3.amazonaws.com>， 如果是本地搭建的输入：http://localhost:9000 ，如果是gcs输入：https://storage.googleapis.com
+- your-s3-endpoint：对象存储的访问url，如果是aws s3输入：<https://s3.amazonaws.com>， 如果是本地搭建的输入：`http://localhost:9000`，如果是gcs输入：https://storage.googleapis.com
 - your-access-key：访问s3的key
 - your-secret-key：访问s3的secret key
 - api-signature：api签名，比如s3的s3v4，gcs的S3v2
 
-你也可以直接使用docker版的客户端命令行mc，如下所示：
+你也可以直接使用docker版的客户端命令行mc。请将示例中的 `192.0.2.20` 换成客户端容器能访问的 minio 服务地址：
 
 ```
 $ docker run -it --entrypoint=/bin/sh minio/mc
-/ # mc config host add local http://172.17.0.4:9000 minioadmin minioadmin S3v4
+/ # mc config host add local http://192.0.2.20:9000 minioadmin minioadmin S3v4
 mc: Configuration written to `/root/.mc/config.json`. Please update your access credentials.
 mc: Successfully created `/root/.mc/share`.
 mc: Initialized share uploads `/root/.mc/share/uploads.json` file.

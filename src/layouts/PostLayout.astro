@@ -1,5 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import { getAbsoluteLocaleUrl } from "astro:i18n";
+import { useTranslations } from "@/i18n";
 import Layout from "./Layout.astro";
 import config from "@/config";
 
@@ -17,12 +19,28 @@ const canonicalURL = new URL(
 ).href;
 const authorURL = author === site.author ? site.profile : undefined;
 
+const locale = Astro.currentLocale ?? site.lang;
+const { nav } = useTranslations(locale);
+const breadcrumbs = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { name: nav.home, item: getAbsoluteLocaleUrl(locale, "") },
+    { name: nav.posts, item: getAbsoluteLocaleUrl(locale, "posts/") },
+    { name: title, item: canonicalURL },
+  ].map((entry, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    ...entry,
+  })),
+};
+
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   headline: title,
   description,
-  inLanguage: new Intl.Locale(Astro.currentLocale ?? site.lang).baseName,
+  inLanguage: new Intl.Locale(locale).baseName,
   url: canonicalURL,
   mainEntityOfPage: canonicalURL,
   keywords: tags,
@@ -63,6 +81,11 @@ const structuredData = {
       type="application/ld+json"
       is:inline
       set:html={JSON.stringify(structuredData).replace(/</g, "\\u003c")}
+    />
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify(breadcrumbs).replace(/</g, "\\u003c")}
     />
   </Fragment>
 

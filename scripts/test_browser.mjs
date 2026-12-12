@@ -89,7 +89,7 @@ function runScript(environment, path) {
   vm.runInContext(outputText, environment.context);
 }
 
-function loadSearch(search) {
+function loadSearch(search, sessionStorage) {
   const env = browser();
   const input = Object.assign(new Element(), { maxLength: 200 });
   const form = Object.assign(new Element(), {
@@ -106,10 +106,13 @@ function loadSearch(search) {
   env.elements.set("#pagefind-search", form);
   env.elements.set("#search-input", input);
   env.elements.set("#search-status", status);
-  env.elements.set("#search-results", {
-    replaceChildren() {},
-    childElementCount: 0,
-  });
+  env.elements.set(
+    "#search-results",
+    Object.assign(new Element(), {
+      replaceChildren() {},
+      childElementCount: 0,
+    })
+  );
   env.elements.set("#search-more", new Element());
   const returns = [];
   const state = { marker: "preserve-router-state" };
@@ -127,6 +130,7 @@ function loadSearch(search) {
   Object.assign(env.context, {
     URL,
     URLSearchParams,
+    sessionStorage,
     history: {
       state,
       replaceState(nextState, _, url) {
@@ -138,7 +142,8 @@ function loadSearch(search) {
     require: id => {
       if (id === "@/utils/backUrl")
         return { rememberBackUrl: url => returns.push(url) };
-      if (id === "@/i18n/format") return {};
+      if (id === "@/i18n/format")
+        return { tplStr: (_, { count }) => String(count) };
       if (id === form.dataset.module) return { search };
       throw new Error(`Unexpected import: ${id}`);
     },
@@ -174,6 +179,47 @@ test("search restores and clears private fragments without sending terms in the 
   assert.equal(env.location.href, "https://example.com/search/?sort=date");
   assert.equal(env.returns.at(-1), env.location.href);
   assert.equal(env.status.textContent, "");
+});
+
+test("returning to an expanded search restores the selected link only for the same URL", async () => {
+  const url = "https://example.com/search/?sort=date#q=astro";
+  for (const saved of [url, url + "other"]) {
+    const results = Array.from({ length: 20 }, (_, index) => ({
+      data: async () => ({
+        url: `/posts/${index}/`,
+        meta: { title: String(index) },
+      }),
+    }));
+    let position = JSON.stringify({ url: saved, count: 16, index: 10 });
+    const env = loadSearch(async () => ({ results }), {
+      getItem: () => position,
+      removeItem: () => {
+        position = null;
+      },
+    });
+    let focused;
+    env.document.createElement = () => ({
+      dataset: {},
+      append(link) {
+        this.link = link;
+      },
+      querySelector() {
+        return this.link;
+      },
+      focus() {
+        focused = this.href;
+      },
+    });
+    const list = env.elements.get("#search-results");
+    list.children = [];
+    list.append = item => {
+      list.childElementCount = list.children.push(item);
+    };
+    await env.run();
+    assert.equal(position, null);
+    assert.equal(list.childElementCount, saved === url ? 16 : 8);
+    assert.equal(focused, saved === url ? "/posts/10/" : undefined);
+  }
 });
 
 test("search reports failures and ignores stale responses after clearing or navigation", async () => {

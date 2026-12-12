@@ -73,9 +73,9 @@ const currentItem = (path: string) => {
       </button>
       <ul
         id="menu-items"
-        class="[&>li>a]:hover:text-accent mt-4 hidden w-44 grid-cols-2 place-content-center gap-2 sm:mt-0 sm:flex sm:w-auto sm:gap-x-5 sm:gap-y-0 sm:[&>li]:h-8 [&>li>a]:block [&>li>a]:px-4 [&>li>a]:py-3 [&>li>a]:text-center [&>li>a]:font-medium sm:[&>li>a]:px-2 sm:[&>li>a]:py-1"
+        class="[&>li>a]:hover:text-accent mt-4 hidden w-full max-w-xs grid-cols-2 place-content-center gap-2 sm:mt-0 sm:flex sm:w-auto sm:max-w-none sm:gap-x-5 sm:gap-y-0 sm:[&>li]:h-8 [&>li>a]:block [&>li>a]:px-4 [&>li>a]:py-3 [&>li>a]:text-center [&>li>a]:font-medium sm:[&>li>a]:px-2 sm:[&>li>a]:py-1"
       >
-        <li class="col-span-2">
+        <li>
           <a
             href={getRelativeLocaleUrl(locale, "posts")}
             aria-current={currentItem("/posts")}
@@ -84,7 +84,7 @@ const currentItem = (path: string) => {
             {t.nav.posts}
           </a>
         </li>
-        <li class="col-span-2">
+        <li>
           <a
             href={getRelativeLocaleUrl(locale, "tags")}
             aria-current={currentItem("/tags")}
@@ -93,7 +93,7 @@ const currentItem = (path: string) => {
             {t.nav.tags}
           </a>
         </li>
-        <li class="col-span-2">
+        <li>
           <a
             href={getRelativeLocaleUrl(locale, "about")}
             aria-current={currentItem("/about")}
@@ -104,7 +104,7 @@ const currentItem = (path: string) => {
         </li>
         {
           features.showArchives && (
-            <li class="col-span-2">
+            <li>
               <LinkButton
                 href={getRelativeLocaleUrl(locale, "archives")}
                 aria-current={currentItem("/archives")}
@@ -218,6 +218,18 @@ const currentItem = (path: string) => {
     menuBtn.addEventListener("click", () => {
       setExpanded(menuBtn.getAttribute("aria-expanded") !== "true");
     });
+
+    // A desktop resize should not leave the menu expanded on the next narrow view.
+    const desktop = window.matchMedia("(min-width: 40rem)");
+    const reset = () => setExpanded(false);
+    desktop.addEventListener("change", reset);
+    document.addEventListener(
+      "astro:before-swap",
+      () => {
+        desktop.removeEventListener("change", reset);
+      },
+      { once: true }
+    );
 
     nav.addEventListener("keydown", event => {
       if (

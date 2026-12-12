@@ -1,257 +1,191 @@
-/** Accessible image lightbox for article images. */
-export function initLightbox(article) {
-  const prefersReducedMotion = () =>
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  let overlay = null;
-  let lastFocused = null;
-
-  // Defer attribute mutations so they don't push the LCP timestamp.
-  // Event listeners below use delegation and don't need the attributes to exist yet.
-  requestAnimationFrame(() => {
-    const images = Array.from(article.querySelectorAll("img"));
-    for (const image of images) {
-      if (image.closest("a")) continue;
-      image.setAttribute("role", "button");
-      image.setAttribute("tabindex", "0");
-      image.setAttribute("aria-haspopup", "dialog");
-      image.setAttribute(
-        "aria-label",
-        image.alt ? `放大图片，${image.alt}` : "放大图片"
-      );
-    }
-  });
-
-  function open(src, alt, trigger) {
-    if (overlay) return;
-    lastFocused = trigger ?? document.activeElement;
-
-    overlay = document.createElement("div");
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-modal", "true");
-    overlay.setAttribute("aria-label", alt ? `图片预览，${alt}` : "图片预览");
-    overlay.className =
-      "fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-black/70 backdrop-blur-sm opacity-0 transition-opacity duration-200 motion-reduce:transition-none";
-
-    const closeButton = document.createElement("button");
-    closeButton.type = "button";
-    closeButton.setAttribute("aria-label", "关闭图片预览");
-    closeButton.className =
-      "absolute end-4 top-4 rounded p-2 text-3xl leading-none text-white";
-    closeButton.textContent = "✕";
-    closeButton.addEventListener("click", close);
-
-    const image = document.createElement("img");
-    image.src = src;
-    image.alt = "";
-    image.className =
-      "max-h-[90dvh] max-w-[90dvw] cursor-default object-contain";
-
-    overlay.append(closeButton, image);
-    overlay.addEventListener("click", e => {
-      if (e.target === overlay && currentScale <= 1) close();
-    });
-
-    let currentScale = 1;
-    let translateX = 0;
-    let translateY = 0;
-    let initialDist = 0;
-    let initialScale = 1;
-    let panStartX = 0;
-    let panStartY = 0;
-    let panStartTranslateX = 0;
-    let panStartTranslateY = 0;
-    let lastTapTime = 0;
-
-    function applyTransform() {
-      image.style.transform = `scale(${currentScale}) translate(${translateX}px, ${translateY}px)`;
-    }
-
-    function resetTransform() {
-      currentScale = 1;
-      translateX = 0;
-      translateY = 0;
-      image.style.transform = "";
-    }
-
-    overlay.addEventListener(
-      "touchstart",
-      e => {
-        const t = e.touches;
-        if (t.length === 2) {
-          initialDist = Math.hypot(
-            t[1].clientX - t[0].clientX,
-            t[1].clientY - t[0].clientY
-          );
-          initialScale = currentScale;
-        } else if (t.length === 1) {
-          const now = Date.now();
-          if (now - lastTapTime < 300) {
-            e.preventDefault();
-            if (currentScale > 1) {
-              resetTransform();
-            } else {
-              currentScale = 2;
-              translateX = 0;
-              translateY = 0;
-              applyTransform();
-            }
-            lastTapTime = 0;
-            panStartX = t[0].clientX;
-            panStartY = t[0].clientY;
-            panStartTranslateX = translateX;
-            panStartTranslateY = translateY;
-          } else {
-            lastTapTime = now;
-            if (currentScale > 1) {
-              panStartX = t[0].clientX;
-              panStartY = t[0].clientY;
-              panStartTranslateX = translateX;
-              panStartTranslateY = translateY;
-            }
-          }
-        }
-      },
-      { passive: false }
+// Pointer coordinates are relative to the centre of the preview. Keep the
+// image point under the pinch midpoint fixed while scaling, then clamp panning.
+export function zoomView(start, from, to, size) {
+  const scale = Math.max(
+    1,
+    Math.min(4, start.scale * (to.distance / from.distance))
+  );
+  const offset = (axis, dimension) => {
+    const next = to[axis] - (from[axis] - start[axis]) * (scale / start.scale);
+    const limit = Math.max(
+      0,
+      (size.image[dimension] * scale - size.frame[dimension]) / 2
     );
+    return Math.max(-limit, Math.min(limit, next)) || 0;
+  };
+  return { scale, x: offset("x", "width"), y: offset("y", "height") };
+}
 
-    overlay.addEventListener(
-      "touchmove",
-      e => {
-        const t = e.touches;
-        if (t.length === 2) {
-          e.preventDefault();
-          const dist = Math.hypot(
-            t[1].clientX - t[0].clientX,
-            t[1].clientY - t[0].clientY
-          );
-          currentScale = Math.min(
-            4,
-            Math.max(1, initialScale * (dist / initialDist))
-          );
-          applyTransform();
-        } else if (t.length === 1) {
-          if (currentScale > 1) {
-            e.preventDefault();
-            translateX =
-              panStartTranslateX + (t[0].clientX - panStartX) / currentScale;
-            translateY =
-              panStartTranslateY + (t[0].clientY - panStartY) / currentScale;
-            const maxX = Math.max(
-              0,
-              (image.clientWidth - overlay.clientWidth / currentScale) / 2
-            );
-            const maxY = Math.max(
-              0,
-              (image.clientHeight - overlay.clientHeight / currentScale) / 2
-            );
-            translateX = Math.min(maxX, Math.max(-maxX, translateX));
-            translateY = Math.min(maxY, Math.max(-maxY, translateY));
-            applyTransform();
-          } else {
-            e.preventDefault();
-          }
-        }
-      },
-      { passive: false }
-    );
+const centre = { x: 0, y: 0, distance: 1 };
 
-    overlay.addEventListener("touchend", e => {
-      if (e.touches.length === 0 && currentScale <= 1.05) {
-        resetTransform();
-      }
+function openPreview(trigger) {
+  const dialog = document.createElement("dialog");
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute(
+    "aria-label",
+    trigger.alt ? `图片预览，${trigger.alt}` : "图片预览"
+  );
+  dialog.className =
+    "fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-transparent p-0 text-white backdrop:bg-black/85 open:flex open:flex-col";
+
+  const frame = document.createElement("div");
+  frame.className =
+    "flex min-h-0 flex-1 touch-none items-center justify-center overflow-hidden select-none";
+  const image = document.createElement("img");
+  image.src = trigger.dataset.original || trigger.currentSrc || trigger.src;
+  image.alt = trigger.alt;
+  image.draggable = false;
+  image.className = "max-h-full max-w-full cursor-zoom-in object-contain";
+  frame.append(image);
+
+  const controls = document.createElement("div");
+  controls.className =
+    "flex shrink-0 justify-center gap-2 px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]";
+  const action = (label, text, onClick) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-label", label);
+    button.className =
+      "min-h-11 min-w-11 rounded-md bg-black/70 px-2 text-xl text-white hover:bg-black focus-visible:outline-white";
+    button.textContent = text;
+    button.addEventListener("click", onClick);
+    return button;
+  };
+  const closeButton = action("关闭图片预览", "✕", () => dialog.close());
+  closeButton.classList.add("absolute", "end-3", "top-3", "z-10");
+  const reset = action("还原图片大小", "1×", () => zoom(1));
+  controls.append(
+    action("缩小图片", "−", () => zoom(view.scale - 0.5)),
+    reset,
+    action("放大图片", "+", () => zoom(view.scale + 0.5))
+  );
+  dialog.append(closeButton, frame, controls);
+
+  let view = { scale: 1, x: 0, y: 0 };
+  function move(start, from, to) {
+    view = zoomView(start, from, to, {
+      frame: { width: frame.clientWidth, height: frame.clientHeight },
+      image: { width: image.clientWidth, height: image.clientHeight },
     });
-
-    overlay.addEventListener("touchcancel", e => {
-      if (e.touches.length === 0 && currentScale <= 1.05) {
-        resetTransform();
-      }
+    image.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
+    image.style.cursor = view.scale > 1 ? "grab" : "zoom-in";
+    const label = `${Math.round(view.scale * 10) / 10}×`;
+    if (reset.textContent !== label) reset.textContent = label;
+  }
+  function zoom(scale, point = centre) {
+    move(view, point, {
+      ...point,
+      distance: point.distance * (scale / view.scale),
     });
-
-    document.body.appendChild(overlay);
-    document.body.style.overflow = "hidden";
-    document.addEventListener("keydown", onKeyDown);
-    document.addEventListener("astro:before-swap", close);
-
-    requestAnimationFrame(() =>
-      overlay?.classList.replace("opacity-0", "opacity-100")
-    );
-    closeButton.focus();
   }
 
-  function close() {
-    if (!overlay) return;
-    const el = overlay;
-    overlay = null;
+  dialog.addEventListener("keydown", event => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const arrows = {
+      ArrowLeft: [64, 0],
+      ArrowRight: [-64, 0],
+      ArrowUp: [0, 64],
+      ArrowDown: [0, -64],
+    };
+    if (event.key === "+" || event.key === "=") zoom(view.scale + 0.5);
+    else if (event.key === "-") zoom(view.scale - 0.5);
+    else if (event.key === "0") zoom(1);
+    else if (Object.hasOwn(arrows, event.key)) {
+      const [x, y] = arrows[event.key];
+      move(view, centre, { x, y, distance: 1 });
+    } else return;
+    event.preventDefault();
+  });
+
+  const pointers = new Map();
+  let start;
+  let from;
+  let tap;
+  let previousTap;
+  function position() {
+    const [a, b = a] = pointers.values();
+    const rect = frame.getBoundingClientRect();
+    return {
+      x: (a.clientX + b.clientX - rect.width) / 2 - rect.left,
+      y: (a.clientY + b.clientY - rect.height) / 2 - rect.top,
+      distance: Math.max(
+        1,
+        Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
+      ),
+    };
+  }
+  frame.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || pointers.size >= 2) return;
+    frame.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId, event);
+    start = view;
+    from = position();
+    tap = pointers.size === 1 ? event : null;
+    if (!tap) previousTap = null;
+  });
+  frame.addEventListener("pointermove", event => {
+    if (!pointers.has(event.pointerId)) return;
+    pointers.set(event.pointerId, event);
+    const to = position();
+    if (Math.hypot(to.x - from.x, to.y - from.y) > 6) tap = null;
+    move(start, from, to);
+  });
+  function release(event) {
+    if (!pointers.delete(event.pointerId)) return;
+    if (pointers.size) {
+      // Continue panning with the remaining finger without jumping.
+      from = position();
+      start = view;
+    } else if (tap && event.type === "pointerup") {
+      if (tap.target === frame) dialog.close();
+      else if (
+        event.pointerType === "mouse" ||
+        (previousTap &&
+          event.timeStamp - previousTap.timeStamp < 300 &&
+          Math.hypot(
+            event.clientX - previousTap.clientX,
+            event.clientY - previousTap.clientY
+          ) < 32)
+      ) {
+        zoom(view.scale > 1 ? 1 : 2, from);
+        previousTap = null;
+      } else previousTap = event;
+    }
+    tap = null;
+  }
+  frame.addEventListener("pointerup", release);
+  frame.addEventListener("pointercancel", release);
+  frame.addEventListener("lostpointercapture", release);
+
+  const resize = () => zoom(view.scale);
+  const close = () => dialog.close();
+  dialog.addEventListener("close", () => {
+    window.removeEventListener("resize", resize);
     document.removeEventListener("astro:before-swap", close);
-
-    document.removeEventListener("keydown", onKeyDown);
-    document.body.style.overflow = "";
-    lastFocused?.focus();
-    lastFocused = null;
-
-    if (prefersReducedMotion()) {
-      el.remove();
-      return;
-    }
-    const remove = () => el.remove();
-    el.addEventListener("transitionend", remove, { once: true });
-    setTimeout(remove, 250); // fallback in case transitionend never fires
-    el.classList.replace("opacity-100", "opacity-0");
-  }
-
-  function onKeyDown(e) {
-    if (e.key === "Escape") {
-      close();
-    } else if (e.key === "Tab") {
-      trapFocus(e);
-    }
-  }
-
-  // Keep keyboard focus inside the open dialog.
-  function trapFocus(e) {
-    if (!overlay) return;
-    const focusables = overlay.querySelectorAll(
-      'a[href], button, [tabindex]:not([tabindex="-1"])'
-    );
-    if (focusables.length === 0) return;
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first.focus();
-    }
-  }
-
-  function triggerFromEvent(e) {
-    const image = e.target.closest("img");
-    if (!image || !article.contains(image) || image.closest("a")) return null;
-    return image;
-  }
-
-  function activate(image) {
-    open(
-      image.dataset.original || image.currentSrc || image.src,
-      image.alt,
-      image
-    );
-  }
-
-  article.addEventListener("click", e => {
-    const image = triggerFromEvent(e);
-    if (!image) return;
-    e.preventDefault();
-    activate(image);
+    dialog.remove();
+    if (trigger.isConnected) trigger.focus({ preventScroll: true });
   });
+  window.addEventListener("resize", resize);
+  document.addEventListener("astro:before-swap", close);
+  document.body.append(dialog);
+  dialog.showModal();
+}
 
-  article.addEventListener("keydown", e => {
-    if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
-    const image = triggerFromEvent(e);
-    if (!image) return;
-    e.preventDefault();
-    activate(image);
-  });
+export function initLightbox(article) {
+  for (const image of article.querySelectorAll("img")) {
+    if (image.closest("a, button")) continue;
+    image.setAttribute("role", "button");
+    image.setAttribute("tabindex", "0");
+    image.setAttribute("aria-haspopup", "dialog");
+    image.setAttribute(
+      "aria-label",
+      image.alt ? `放大图片，${image.alt}` : "放大图片"
+    );
+    image.addEventListener("click", () => openPreview(image));
+    image.addEventListener("keydown", event => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      openPreview(image);
+    });
+  }
 }

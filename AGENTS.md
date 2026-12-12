@@ -13,9 +13,9 @@
 生产站点由 `.github/workflows/deploy.yml` 从 `main` 分支构建，并通过 GitHub Pages Actions 部署。
 
 - 当前使用的文章位于 `src/content/posts/`；修改站点文章内容时应编辑这些文件。
-- `_posts/` 是保留的 Jekyll 源码归档。正常发布时不要编辑，也不要将其视为当前使用的内容集合。
+- `_posts/` 位于迁移前的历史提交中。正常发布时不要编辑，也不要将其视为当前使用的内容集合。
 - `scripts/migrate_jekyll_posts.py` 是一次性迁移工具，不是日常写作命令。对当前文章运行该工具可能覆盖手动整理的 front matter（文件头部元数据），例如标签。
-- Astro 迁移前的 Jekyll 站点可通过 `jekyll-before-astro-paper-current-20260904` 标签恢复。
+- Astro 迁移前的 Jekyll 站点可通过历史提交 `d3eaf117b1b0a480788f9ad1de7d7a01d8ee1f22` 查阅。
 - 上游主题的来源记录在 `ASTROPAPER_SOURCE.md` 中。
 - 依赖版本与命令以 `package.json` 和 `pnpm-lock.yaml` 为准；内容字段以 `src/content.config.ts` 为准；部署行为以 `.github/workflows/deploy.yml` 为准。修改相关规则前先核对这些文件。
 
@@ -77,7 +77,7 @@ draft: true
 
 - `pnpm install --frozen-lockfile`：严格按锁文件安装依赖。
 - `pnpm dev`：启动本地开发服务器。
-- `pnpm build`：运行 `astro check`，并在 `dist/` 中生成静态站点。
+- `pnpm build`：检查常见凭据格式并运行 `astro check`，在 `dist/` 中生成静态站点。
 - `pnpm preview`：在本地提供生产构建的预览服务。
 - `pnpm lint`：检查 TypeScript、JavaScript 和 Astro 源码。
 - `pnpm format:check`：检查格式，不改写文件。
@@ -99,7 +99,7 @@ draft: true
 - 保持 `src/pages/[year]/[month]/[day]/[slug]/index.astro` 正常工作，确保历史 Jekyll 链接仍可跳转到对应的 `/posts/.../` 页面。
 - 新增外部资源和链接时使用 HTTPS；HTTP 图片、脚本或样式可能因混合内容而被浏览器拦截。
 - 对 `public/CNAME`、站点 URL、分析统计、验证值、RSS、重定向和 GitHub Actions 的修改，都应视为影响生产环境的变更。
-- 搜索功能目前在 `astro-paper.config.ts` 中禁用；除非有意启用搜索并完成验证，否则不要提交生成的 Pagefind 数据。
+- 搜索功能已在 `astro-paper.config.ts` 中启用。Pagefind 索引由 `pnpm build` 自动生成，不要提交生成的数据。
 
 ## Git 与发布流程
 

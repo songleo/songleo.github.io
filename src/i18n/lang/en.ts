@@ -19,6 +19,7 @@ export default {
     backToTop: "Back to top",
     goBack: "Go back",
     editPage: "Edit page",
+    contents: "Contents",
     relatedPosts: "Related posts",
     previousPost: "Previous Post",
     nextPost: "Next Post",
@@ -42,6 +43,8 @@ export default {
     tagTitle: "Tag",
     tagDesc: "All the articles with the tag",
 
+    tagFilter: "Filter tags",
+    tagCount: "Tags ({{count}})",
     tagsTitle: "Tags",
     tagsDesc: "All the tags used in posts.",
 

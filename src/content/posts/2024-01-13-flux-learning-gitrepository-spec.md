@@ -68,7 +68,7 @@ spec:
   url: https://github.com/songleo/kubernetes-apps
 ```
 
-自动从 https://github.com/songleo/kubernetes-apps 的main分支同步kubernetes应用配置，每分钟检查一次更新。这样，任何对该git仓库的更改都会被自动应用到关联的kubernetes集群中，实现持续的配置同步和部署自动化。
+示例仓库 `https://github.com/songleo/kubernetes-apps` 已无法公开访问，使用时请将 `spec.url` 换成自己的仓库地址。上面的 GitRepository 每分钟检查一次 main 分支的更新。要把配置应用到 kubernetes 集群，还需要用 Kustomization 等资源引用这个源。
 
 ### ref
 

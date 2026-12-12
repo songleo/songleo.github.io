@@ -9,7 +9,10 @@ function addHeadingLinks() {
     link.className =
       "heading-link ms-2 no-underline opacity-75 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100";
     link.href = "#" + encodeURIComponent(heading.id);
-    link.setAttribute("aria-label", heading.textContent.trim());
+    link.setAttribute(
+      "aria-label",
+      `跳转到本节，${heading.textContent.trim()}`
+    );
 
     const span = document.createElement("span");
     span.ariaHidden = "true";
@@ -50,14 +53,21 @@ function attachCopyButtons() {
 
   async function copyCode(block, button) {
     const code = block.querySelector("code");
-    const text = code?.innerText;
+    // textContent preserves indentation and line breaks without layout reads.
+    const text = code.textContent ?? code.innerText;
 
     button.disabled = true;
     try {
       await navigator.clipboard.writeText(text ?? "");
       button.textContent = "已复制";
     } catch {
-      button.textContent = "复制失败，请手动选择代码";
+      const selection = globalThis.getSelection?.();
+      if (selection) {
+        selection.selectAllChildren(code);
+        button.textContent = "已选中，请手动复制";
+      } else {
+        button.textContent = "复制失败，请手动选择代码";
+      }
     } finally {
       setTimeout(() => {
         button.textContent = copyButtonLabel;
@@ -67,12 +77,47 @@ function attachCopyButtons() {
   }
 }
 
+function setupTables() {
+  const tables = document.querySelectorAll("#article table");
+  if (!tables.length) return;
+
+  // Keep the native table semantics and only add a tab stop if it scrolls.
+  const observer = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      if (target.scrollWidth > target.clientWidth) {
+        target.tabIndex = 0;
+        target.setAttribute("role", "region");
+        target.setAttribute("aria-label", "表格，可左右滚动");
+      } else {
+        target.removeAttribute("tabindex");
+        target.removeAttribute("role");
+        target.removeAttribute("aria-label");
+      }
+    }
+  });
+
+  for (const table of tables) {
+    let frame = table.closest("[data-table-scroll]");
+    if (!frame) {
+      frame = document.createElement("div");
+      frame.dataset.tableScroll = "";
+      table.before(frame);
+      frame.append(table);
+    }
+    observer.observe(frame);
+  }
+  document.addEventListener("astro:before-swap", () => observer.disconnect(), {
+    once: true,
+  });
+}
+
 async function initArticle() {
   const article = document.getElementById("article");
   if (!article) return;
 
   addHeadingLinks();
   attachCopyButtons();
+  setupTables();
 
   if (article.querySelector("img")) {
     const { initLightbox } = await import("./lightbox.js");

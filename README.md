@@ -4,7 +4,7 @@
 
 ## 快速开始
 
-需要 node.js 22.23.4 或更高版本；推荐使用与 CI 相同的 node.js 24。安装 `package.json` 中固定的 pnpm 11.3.0。内容检查另需 python 3.10+，无需额外 python 包。
+需要 node.js 22.23.4 或更高版本；推荐使用与 CI 相同的 node.js 24。安装 `package.json` 中固定的 pnpm 11.3.0。构建与内容检查另需 python 3.10+，无需额外 python 包。
 
 ```bash
 npm install --global pnpm@11.3.0
@@ -23,7 +23,7 @@ pnpm check:content
 pnpm preview
 ```
 
-`check:unit` 运行浏览器交互和内容工具的回归测试，不依赖构建产物。`build` 先运行 `astro check`，再生成 `dist/`；`preview` 预览已构建的生产结果，不会自动重新构建。`check:content` 检查构建后的链接、资源、alt、新标签页语义和重复文章标题，具体范围及历史例外见 [内容质量说明](docs/content-quality.md)。
+`check:unit` 运行浏览器交互和内容工具的回归测试，不依赖构建产物。`build` 先检查常见凭据格式，再运行 `astro check`，生成 `dist/` 和全文索引；`preview` 预览已构建的生产结果，不会自动重新构建。`check:content` 检查构建后的链接、资源、alt、新标签页语义和重复文章标题，具体范围及历史例外见 [内容质量说明](docs/content-quality.md)。
 
 ## 写作与目录
 

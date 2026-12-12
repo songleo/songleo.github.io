@@ -66,7 +66,7 @@ data:
         args: ["generate", "./"]
 ```
 
-这里需要将vault的连接信息以环境变量的方式传递给argocd，vault插件提供了3种方式连接vault，这里以token方式连接vault：
+这里需要将vault的连接信息以环境变量的方式传递给argocd，vault插件提供了3种方式连接vault，这里以token方式连接vault。以下只展示字段结构。实际令牌应由受控的密钥管理流程注入，不要写进 git 仓库。
 
 ```
 $ cat vault-secret.yaml
@@ -74,7 +74,7 @@ apiVersion: v1
 stringData:
   VAULT_ADDR: http://vault.vault.svc:8200
   AVP_AUTH_TYPE: token
-  VAULT_TOKEN: s.6gGJ7BvKUP34nhGXxBphp2Ue
+  VAULT_TOKEN: "<your-vault-token>"
   AVP_TYPE: vault
 kind: Secret
 metadata:
@@ -122,7 +122,9 @@ passwd      admin
 username    user1
 ```
 
-## 以gitop方式部署[secret](https://github.com/songleo/argocd-demo/blob/main/vault/vault-secret.yaml)
+## 以gitop方式部署secret
+
+示例文件原地址 `https://github.com/songleo/argocd-demo/blob/main/vault/vault-secret.yaml` 已无法公开访问。复现时，请把下方的 `repoURL` 换成自己存放示例文件的仓库地址。
 
 部署secret到argo，并启用vault插件：
 

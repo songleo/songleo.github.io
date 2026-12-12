@@ -1,12 +1,14 @@
 ---
 title: "工作中的小技巧分享"
-description: "本文是为了给dev2做一个knowledge share，分享一些我日常工作中总结的小技巧和工具，主要是一些命令行的改造和定义，因为经常执行某一个命令，如果重复几次以后我就想把命令改造得短一些，方便再次执行以节约时间，所以分享出来希望对大家能有所帮助。"
+description: "本文分享一些我日常工作中总结的小技巧和工具，主要是一些命令行的改造和定义，因为经常执行某一个命令，如果重复几次以后我就想把命令改造得短一些，方便再次执行以节约时间，所以分享出来希望对大家能有所帮助。"
 pubDatetime: 2016-11-25T22:24:32+08:00
 tags: ["职场", "最佳实践"]
 ---
-本文是为了给dev2做一个knowledge share，分享一些我日常工作中总结的小技巧和工具，主要是一些命令行的改造和定义，因为经常执行某一个命令，如果重复几次以后我就想把命令改造得短一些，方便再次执行以节约时间，所以分享出来希望对大家能有所帮助。
+本文分享一些我日常工作中总结的小技巧和工具，主要是一些命令行的改造和定义，因为经常执行某一个命令，如果重复几次以后我就想把命令改造得短一些，方便再次执行以节约时间，所以分享出来希望对大家能有所帮助。
 
 >Don't Repeat Yourself（不要重复你自己）
+
+以下示例中的用户名、命令和地址请按自己的环境替换。
 
 ### 1 进入目录
 
@@ -51,15 +53,15 @@ alias mbdreconfig="jadmin schedreconfig "
 alias jhstart="scheduler start"
 alias jhstop="scheduler stop"
 alias jhrestart="scheduler stop && scheduler start"
-alias lsub="su jhadmin -c 'jsub sleep 10000'" # 以jhadmin用户提交一个作业
-alias ljobs="su jhadmin -c 'jjobs -u all 0'" # 查询所有用户作业
+alias lsub="su demo_user -c 'jsub sleep 10000'" # 以demo_user用户提交一个作业
+alias ljobs="su demo_user -c 'jjobs -u all 0'" # 查询所有用户作业
 alias ip='ifconfig | awk -F"[: ]+" "/inet addr/ {print $4}"' # 查询ip，去掉无关信息
 alias psg='ps -ef | grep' # 查看特定进程
 alias lsg='ls | grep'
 alias llg='ll | grep'
 alias lping='ping www.baidu.com' # 检测网络连接是否正常
 ssh0()
-{ ssh "192.168.0.$1";} # ssh连接时不用每次输入192.168.0.
+{ ssh "192.0.2.$1";} # ssh连接时不用每次输入192.0.2.
 
 ldkill()
 { ps -ef | grep scheduler |awk '{print $2}' | xargs kill -9; } # 在从节点删除scheduler相关进程
@@ -88,7 +90,7 @@ ldkill()
 ```bash
 lget(){
     PACKAGE=`date +"%F"`
-    wget http://192.168.0.5/build/jhinno_ext/scheduler_ext/trunk/$PACKAGE/scheduler.tar.gz
+    wget https://build.example.com/packages/$PACKAGE/scheduler.tar.gz
 }
 ```
 
@@ -114,7 +116,7 @@ alias cpall="cpbin && cpcmd" # 更换所有的binary
 每次fix bug或者调试代码时，经常需要重新编译代码，所以我定义了2个命令实现自动编译，如下：
 
 ```bash
-alias lbuild4='curl --user username:password -d delay=0sec http://192.168.0.46:8088/view/scheduler/job/scheduler-trunk/build'
+alias lbuild4='curl --user "$BUILD_USER" -d delay=0sec https://ci.example.com/job/demo/build'
 alias lbuild3="cd /apps/code/trunk && make -j 4 clean && make -j 4 && rm -rf ./dist/ && make -j 4 package && cd -"
 ```
 
@@ -175,9 +177,7 @@ fi
 
 日常工作中，我们应该尽量少做一些无意义且重复性的操作，重复性的工作能自动化就让电脑自动完成，节约我们时间，提高工作效率。如果大家有什么好的技巧或者方法，可以分享出来，欢迎补充讨论。
 
-最后附上我的bash配置，如果感兴趣可以参考。
-
-https://github.com/songleo/bashrc/blob/master/.bashrc
+我的bash配置原地址 `https://github.com/songleo/bashrc/blob/master/.bashrc` 已无法公开访问。
 
 #### 本次荐书：代码大全
 

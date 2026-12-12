@@ -32,8 +32,10 @@ aws wafv2 get-web-acl --name ${CLUSTER_NAME}-waf --scope REGIONAL --id ID
 
 ### 获取权限
 
+将 `ROLE_ARN` 设为已获授权的角色 ARN。以下命令的输出含临时凭据，请勿保存到日志或提交到 git。
+
 ```
-aws sts assume-role --role-arn "arn:aws:iam::123456789012:role/example-role" --role-session-name AWSCLI-Session
+aws sts assume-role --role-arn "$ROLE_ARN" --role-session-name demo-session
 
 export AWS_ACCESS_KEY_ID=RoleAccessKeyID
 export AWS_SECRET_ACCESS_KEY=RoleSecretKey

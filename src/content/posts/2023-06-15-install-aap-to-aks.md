@@ -4,7 +4,9 @@ description: "aks version: 1.25.5 network type (plugin): kubenet private cluster
 pubDatetime: 2023-06-15T00:12:05+08:00
 tags: ["ansible", "azure", "自动化", "部署"]
 ---
- ## create the aks
+ Use your own resource names and DNS records in place of the examples. Supply client secrets securely at deployment time and keep them out of version control.
+
+## create the aks
 
  - aks version: 1.25.5
  - network type (plugin): kubenet
@@ -13,8 +15,8 @@ tags: ["ansible", "azure", "自动化", "部署"]
 
  ```
  az_aks_command() { CMD=$1; CMDOPTS=$2; az aks command invoke --resource-group ${RESOURCE_GROUP} --name ${AKS_NAME} --command "${CMD}" ${CMDOPTS}; }
- export RESOURCE_GROUP=ssli-test-rg
- export AKS_NAME=ssli-aks
+ export RESOURCE_GROUP=demo-group
+ export AKS_NAME=demo-aks
 
  $ az_aks_command "kubectl get no -o wide"
  ```
@@ -224,7 +226,7 @@ tags: ["ansible", "azure", "自动化", "部署"]
    tls:
    - secretName: mycert-secret
    rules:
-   - host: controller.ssli-aks.com
+   - host: controller.example.com
      http:
        paths:
        - pathType: Prefix
@@ -297,11 +299,11 @@ tags: ["ansible", "azure", "自动化", "部署"]
      app: sso
  spec:
    client:
-     adminUrl: https://sso.ssli-aks.com/
+     adminUrl: https://sso.example.com/
      enabled: true
      clientAuthenticatorType: client-secret
      redirectUris:
-       - https://sso.ssli-aks.com/*
+       - https://sso.example.com/*
      clientId: automation-hub
      optionalClientScopes:
        - address
@@ -314,10 +316,10 @@ tags: ["ansible", "azure", "自动化", "部署"]
        - roles
        - web-origins
      name: Ansible Automation Hub
-     rootUrl: https://sso.ssli-aks.com/
-     secret: NJrxkPiZO3A407myA0rMLwUt9AaJ8C8LhIpd0ImO
+     rootUrl: https://sso.example.com/
+     secret: "<client-secret>"
      webOrigins:
-       - https://sso.ssli-aks.com/
+       - https://sso.example.com/
      useTemplateMappers: false
      standardFlowEnabled: true
      serviceAccountsEnabled: true
@@ -425,7 +427,7 @@ tags: ["ansible", "azure", "自动化", "部署"]
    tls:
    - secretName: mycert-secret
    rules:
-   - host: sso.ssli-aks.com
+   - host: sso.example.com
      http:
        paths:
        - backend:
@@ -447,7 +449,7 @@ tags: ["ansible", "azure", "自动化", "部署"]
 
  ## install hub
 
- - prepare the secret
+ - prepare the SSO secret in the same namespace. Use its Kubernetes resource name for `sso_secret`.
 
  ```
  apiVersion: automationhub.ansible.com/v1beta1
@@ -456,7 +458,7 @@ tags: ["ansible", "azure", "自动化", "部署"]
    name: private-ah
    namespace: ansible-automation-platform
  spec:
-   sso_secret: automation-hub-sso
+   sso_secret: hub-sso-credentials
    pulp_settings:
      verify_ssl: false
    route_tls_termination_mechanism: Edge
@@ -504,10 +506,10 @@ tags: ["ansible", "azure", "自动化", "部署"]
    ingressClassName: azure-application-gateway
    tls:
    - hosts:
-     - hub.ssli-aks.com
+     - hub.example.com
      secretName: mycert-secret
    rules:
-   - host: hub.ssli-aks.com
+   - host: hub.example.com
      http:
        paths:
        - path: /
