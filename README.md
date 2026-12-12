@@ -4,7 +4,7 @@
 
 ## 快速开始
 
-需要 node.js 22.12 或更高版本；推荐使用与 CI 相同的 node.js 24。安装 `package.json` 中固定的 pnpm 11.3.0。内容检查另需 python 3.10+，无需额外 python 包。
+需要 node.js 22.23.4 或更高版本；推荐使用与 CI 相同的 node.js 24。安装 `package.json` 中固定的 pnpm 11.3.0。内容检查另需 python 3.10+，无需额外 python 包。
 
 ```bash
 npm install --global pnpm@11.3.0
