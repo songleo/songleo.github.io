@@ -119,14 +119,22 @@ def check(dist, exceptions):
         if match:
             previews["/images/" + match[1]].add("/" + filename)
     titles = collections.defaultdict(list)
+    descriptions = collections.defaultdict(list)
     for file, page in pages.items():
         route = "/" + file.removesuffix("index.html")
         og_types = [attrs.get("content", "") for tag, attrs in page.elements
                     if tag == "meta" and attrs.get("property") == "og:type"]
         if len(og_types) > 1:
             findings.add(("duplicate-og-type", file, ", ".join(og_types)))
-        if any(tag == "meta" and attrs.get("property") == "og:type" and attrs.get("content") == "article" for tag, attrs in page.elements):
+        if og_types == ["article"]:
             titles[" ".join(page.title.split()).casefold()].append(file)
+            summaries = [" ".join((attrs.get("content") or "").split()).casefold()
+                         for tag, attrs in page.elements
+                         if tag == "meta" and attrs.get("name") == "description"]
+            if len(summaries) != 1 or not summaries[0]:
+                findings.add(("invalid-description", file, "expected one non-empty description"))
+            else:
+                descriptions[summaries[0]].append(file)
         for tag, attrs in page.elements:
             if tag == "a" and attrs.get("target", "").lower() == "_blank":
                 if not {"noopener", "noreferrer"} <= set(attrs.get("rel", "").lower().split()):
@@ -177,10 +185,11 @@ def check(dist, exceptions):
                     findings.add(("broken-local", file, value))
                 elif parsed.fragment and target in pages and unquote(parsed.fragment) not in pages[target].ids:
                     findings.add(("broken-fragment", file, value))
-    for title, owners in titles.items():
-        if len(owners) > 1:
-            for file in owners:
-                findings.add(("duplicate-title", file, title))
+    for kind, values in (("duplicate-title", titles), ("duplicate-description", descriptions)):
+        for value, owners in values.items():
+            if len(owners) > 1:
+                for file in owners:
+                    findings.add((kind, file, value))
     allowed = {(e["kind"], e["file"], e["value"]): e["reason"] for e in exceptions}
     if len(allowed) != len(exceptions):
         raise ValueError("Duplicate exception entries are not allowed.")
@@ -227,7 +236,8 @@ def check_search(dist, pages, article_count):
     chunks = set(re.findall(rb"zh-cn_[0-9a-f]+", gzip.decompress(metadata.read_bytes())))
     fragments = list((root / "fragment").glob("zh-cn_*.pf_fragment"))
     indexes = list((root / "index").glob("zh-cn_*.pf_index"))
-    present = {file.stem.encode() for file in fragments + indexes
+    filters = list((root / "filter").glob("zh-cn_*.pf_filter"))
+    present = {file.stem.encode() for file in fragments + indexes + filters
                if file.is_file() and file.stat().st_size}
     if len(fragments) != article_count or not indexes or chunks != present:
         raise ValueError("Incomplete Pagefind index or article fragments")

@@ -14,6 +14,7 @@ const t = useTranslations(locale);
     <div class="app-layout flex items-center justify-start">
       <LinkButton
         id="back-button"
+        data-search-url={getRelativeLocaleUrl(locale, "search")}
         href={getRelativeLocaleUrl(locale, "")}
         class="focus-outline hover:text-foreground/75 -ms-2 mt-8 mb-2"
       >
@@ -33,10 +34,47 @@ const t = useTranslations(locale);
 
     const backUrl = readBackUrl();
 
-    if (backUrl && backButton) {
+    if (!backButton) return;
+    if (backUrl) {
       backButton.href = backUrl;
       if (new URL(backUrl).pathname.replace(/\/$/, "").endsWith("/search"))
         backButton.dataset.astroReload = "";
+      return;
+    }
+
+    // A full navigation from search can lose the in-memory return URL when
+    // storage is blocked. Referrers omit fragments, browser history keeps them.
+    if (!document.referrer || backButton.dataset.astroReload !== undefined)
+      return;
+    const referrer = new URL(document.referrer);
+    if (
+      referrer.origin !== location.origin ||
+      referrer.pathname !== backButton.dataset.searchUrl
+    )
+      return;
+    backButton.href = referrer.href;
+    backButton.dataset.astroReload = "";
+    const navigation = window.navigation;
+    if (navigation?.currentEntry) {
+      const previous = navigation.entries()[navigation.currentEntry.index - 1];
+      if (!previous?.url || previous.url.split("#")[0] !== referrer.href)
+        return;
+      backButton.href = previous.url;
+    }
+    if (history.length > 1) {
+      backButton.addEventListener("click", event => {
+        if (
+          event.defaultPrevented ||
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.altKey ||
+          event.shiftKey
+        )
+          return;
+        event.preventDefault();
+        history.back();
+      });
     }
   }
 

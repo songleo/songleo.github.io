@@ -1,5 +1,5 @@
 ---
-title: "python技巧分享（十三）"
+title: "python技巧分享（十三）｜用 2to3 迁移代码，用 pylint 检查代码"
 description: "用 2to3 把 python 2 代码转换成 python 3 代码，用 dis 查看字节码，再根据 pylint 的建议修改代码。"
 pubDatetime: 2018-06-20T00:05:00+08:00
 tags: ["python", "开发", "最佳实践"]

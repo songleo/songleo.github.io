@@ -1,14 +1,16 @@
 ---
 title: "route方式访问ocp应用"
-description: "这里需要注意，如果你是通过手动方式创建route，那么需要在你的/etc/hosts文件中添加相应的ip和host映射，例如："
+description: "在 openshift 上部署示例应用，用 route 把服务暴露到集群外，手动创建路由时再配置本机的域名映射并验证访问。"
 pubDatetime: 2020-03-12T12:12:05+08:00
 tags: ["openshift", "云原生"]
 ---
 ### 创建project
 
+文中的域名和 ip 仅作示例，请以实际集群的输出为准。
+
 ```
 $ oc new-project route-demo
-Now using project "route-demo" on server "https://api.ssli-ocp1.os.fyre.ibm.com:6443".
+Now using project "route-demo" on server "https://api.cluster.example.com:6443".
 
 You can add applications to this project with the 'new-app' command. For example, try:
 
@@ -46,7 +48,7 @@ hello-openshift-1-deploy   0/1     Completed   0          20s
 hello-openshift-1-fb8wc    1/1     Running     0          12s
 $ oc get svc
 NAME              TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)             AGE
-hello-openshift   ClusterIP   172.30.92.136   <none>        8080/TCP,8888/TCP   27s
+hello-openshift   ClusterIP   192.0.2.30   <none>        8080/TCP,8888/TCP   27s
 ```
 
 ### 创建route暴露应用
@@ -56,22 +58,22 @@ $ oc expose svc/hello-openshift
 route.route.openshift.io/hello-openshift exposed
 $ oc get svc
 NAME              TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)             AGE
-hello-openshift   ClusterIP   172.30.92.136   <none>        8080/TCP,8888/TCP   81s
+hello-openshift   ClusterIP   192.0.2.30   <none>        8080/TCP,8888/TCP   81s
 $ oc get route
 NAME              HOST/PORT                                                   PATH   SERVICES          PORT       TERMINATION   WILDCARD
-hello-openshift   hello-openshift-route-demo.apps.ssli-ocp1.os.fyre.ibm.com          hello-openshift   8080-tcp                 None
+hello-openshift   hello-openshift-route-demo.apps.cluster.example.com          hello-openshift   8080-tcp                 None
 ```
 
 这里需要注意，如果你是通过手动方式创建route，那么需要在你的/etc/hosts文件中添加相应的ip和host映射，例如：
 
 ```
-192.168.0.125  www.your-host.com
+192.0.2.21  hello.example.com
 ```
 
 然后就可以通过以下方式访问应用：
 
 ```
-$ curl www.your-host.com
+$ curl hello.example.com
 Hello OpenShift!
 ```
 
@@ -79,7 +81,7 @@ Hello OpenShift!
 
 
 ```
-$ curl hello-openshift-route-demo.apps.ssli-ocp1.os.fyre.ibm.com
+$ curl hello-openshift-route-demo.apps.cluster.example.com
 Hello OpenShift!
 ```
 

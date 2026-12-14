@@ -16,6 +16,7 @@
     "format": "prettier --write .",
     "lint": "eslint .",
     "check:browser": "node --test scripts/test_browser.mjs",
+    "check:e2e": "node scripts/check_browser.mjs",
     "check:unit": "node --test scripts/test_*.mjs",
     "check:content": "python -m unittest discover -s scripts -p 'test_*.py' && python scripts/check_content.py",
     "check:links": "python scripts/check_external.py --report .external-links.json",
@@ -52,6 +53,7 @@
     "prettier": "3.9.3",
     "prettier-plugin-astro": "0.14.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "puppeteer-core": "26.1.0",
     "typescript": "^6.0.3",
     "wawoff2": "^2.0.1"
   }

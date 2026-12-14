@@ -1,6 +1,6 @@
 ---
 title: "将namespace-scoped的operator修改成cluster-scoped"
-description: "在main.go中，manager.New时，将namespace参数修改成空。"
+description: "把 operator 从监听单个命名空间改成集群范围，除了调整 manager，还要修改资源作用域、重新生成 crd 并更新 rbac 和部署配置。"
 pubDatetime: 2020-07-29T12:12:05+08:00
 tags: ["kubernetes", "学习笔记"]
 ---

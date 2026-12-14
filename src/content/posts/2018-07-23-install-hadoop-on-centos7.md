@@ -1,6 +1,6 @@
 ---
 title: "centos安装hadoop"
-description: "1）如果系统已经安装java，通过以下方式设置java相关环境变量："
+description: "在 centos 上配置 java 和 ssh 免密登录，修改 core-site.xml 和 hdfs-site.xml，以伪分布式模式运行 hadoop 示例程序。"
 pubDatetime: 2018-07-23T19:05:00+08:00
 tags: ["linux", "hadoop", "部署"]
 ---

@@ -1,6 +1,6 @@
 ---
 title: "给aap on azure配置hub-spoke peering"
-description: "hub: 10.3.0.0/16 spoke：10.2.0.0/16"
+description: "给 azure 上的 aap 配置中心辐射型网络，规划互不重叠的地址段，再设置 vpn 网关、虚拟网络对等互连和路由表。"
 pubDatetime: 2023-04-30T00:12:05+08:00
 tags: ["ansible", "azure", "网络", "自动化"]
 ---

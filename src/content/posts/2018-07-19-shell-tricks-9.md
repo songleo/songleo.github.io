@@ -1,5 +1,5 @@
 ---
-title: "shell技巧分享（九）"
+title: "shell技巧分享（九）｜用 gzip 压缩文件，用 zcat 查看压缩文本"
 description: "用 gzip 压缩和解压文件，用 zcat 直接查看压缩文本，再通过两个 java 版本的例子看 PATH 顺序的影响。"
 pubDatetime: 2018-07-19T00:05:00+08:00
 tags: ["shell", "运维", "最佳实践"]

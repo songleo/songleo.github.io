@@ -1,5 +1,5 @@
 ---
-title: "python技巧分享（十一）"
+title: "python技巧分享（十一）｜成对遍历列表与拆分带引号的字符串"
 description: "遍历列表时怎样每次取两个元素，或同时取索引和值？再看看 shlex.split 如何保留引号里的空格。"
 pubDatetime: 2018-06-14T00:05:00+08:00
 tags: ["python", "开发", "最佳实践"]

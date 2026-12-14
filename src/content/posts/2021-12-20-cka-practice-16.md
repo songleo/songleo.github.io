@@ -1,5 +1,5 @@
 ---
-title: "cka练习（十六）"
+title: "cka练习（十六）｜角色绑定与 ingress 配置综合练习"
 description: "汇总一组 cka 操作练习，涵盖角色绑定、网络策略、ingress、持久化存储、sidecar 和 pod 资源使用情况。"
 pubDatetime: 2021-12-20T00:12:05+08:00
 tags: ["kubernetes", "cka", "考试认证"]

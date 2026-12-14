@@ -1,5 +1,5 @@
 ---
-title: "go技巧分享（三）"
+title: "go技巧分享（三）｜格式化输出结构体与高效拼接字符串"
 description: "比较三种打印 go 结构体的格式，用 time.Tick 定时执行任务，再看看用 bytes.Buffer 拼接大量字符串能省多少时间。"
 pubDatetime: 2018-05-21T00:05:00+08:00
 tags: ["golang", "开发", "最佳实践"]

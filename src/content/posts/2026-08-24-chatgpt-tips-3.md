@@ -1,5 +1,5 @@
 ---
-title: "chatgpt小贴士（三）"
+title: "chatgpt小贴士（三）｜让多个 agent 并行工作并隔离上下文"
 description: "让 chatgpt 先帮我写提示词，把独立任务交给多个 agent 并行处理，再用 sub-agent 隔离大量搜索和日志分析的上下文。"
 pubDatetime: 2026-08-24T00:12:05+08:00
 tags: ["chatgpt", "codex", "tips"]

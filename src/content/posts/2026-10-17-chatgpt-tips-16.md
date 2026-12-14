@@ -1,5 +1,5 @@
 ---
-title: "chatgpt小贴士（十六）"
+title: "chatgpt小贴士（十六）｜给常用环境起别名，约定文件存放位置"
 description: "分享三个 chatgpt 使用小技巧：约定常用环境别名、固定文件存放目录，以及让 dots 按明确条件提醒。"
 pubDatetime: 2026-10-17T09:05:00+08:00
 tags: ["chatgpt", "codex", "tips"]

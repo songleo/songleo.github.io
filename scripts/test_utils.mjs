@@ -208,6 +208,78 @@ test("related links rank shared topics, ignore generic matches and skip adjacent
   assert.deepEqual(getRelatedPosts(posts, 1), []);
 });
 
+function topicPost(id, tags, overrides = {}) {
+  return { id, data: { tags, pubDatetime: new Date(id.slice(0, 10)), ...overrides } };
+}
+
+test("topics preserve the curated opening order without repeating posts in more", () => {
+  const { getTopics } = loadUtility("topics");
+  const first = topicPost("2019-09-25-kubernetes-network-1", ["kubernetes"]);
+  const second = topicPost("2026-05-14-k8s-network-policy-tips", []);
+  const third = topicPost("2021-12-23-argocd-learning-1", ["argocd"]);
+  const older = topicPost("2020-01-01-containers", ["docker", "kubernetes"]);
+  const newer = topicPost("2022-01-01-clusters", ["kubernetes"]);
+  const posts = Object.freeze([third, older, first, newer, second]);
+  const topics = getTopics(posts);
+  assert.deepEqual(
+    topics.map(topic => topic.slug),
+    ["cloud-native"]
+  );
+  assert.deepEqual(topics[0].start, [first, second, third]);
+  assert.deepEqual(topics[0].more, [newer, older]);
+  assert.equal(topics[0].count, 5);
+});
+
+test("topics omit unpublished introductions, unpublished matches and empty topics", () => {
+  const { getTopics } = loadUtility("topics");
+  const future = { pubDatetime: new Date("2999-01-01") };
+  const hidden = [
+    topicPost("2026-08-11-my-codex-workflow", ["codex"], { draft: true }),
+    topicPost("2026-10-07-codex-complex-software-from-zero", ["chatgpt"], future),
+    topicPost("2020-01-01-vllm-draft", ["codex"], { draft: true }),
+    topicPost("2020-01-02-vllm-guide", ["codex"], future),
+  ];
+  assert.deepEqual(getTopics(hidden), []);
+  const shared = topicPost("2020-01-01-vllm-guide", ["codex"]);
+  const topics = getTopics([...hidden, shared]);
+  assert.deepEqual(
+    topics.map(topic => topic.slug),
+    ["ai-workflows", "ai-infrastructure"]
+  );
+  for (const topic of topics) {
+    assert.deepEqual(topic.start, []);
+    assert.deepEqual(topic.more, [shared]);
+    assert.equal(topic.count, 1);
+  }
+});
+
+test("series links are excluded before selecting the top three related posts", () => {
+  const { getRelatedPosts } = loadUtility("getRelatedPosts");
+  const posts = [
+    "series-2",
+    "adjacent",
+    "series-1",
+    "guide",
+    "notes",
+    "example",
+  ].map(id => ({
+    id,
+    data: {
+      title: id,
+      tags: id.startsWith("series-") ? ["python", "git"] : ["python"],
+    },
+  }));
+  const series = new Set(["series-1", "series-2"]);
+  assert.deepEqual(
+    getRelatedPosts(posts, 0).map(post => post.id),
+    ["series-1", "guide", "notes"]
+  );
+  assert.deepEqual(
+    getRelatedPosts(posts, 0, series).map(post => post.id),
+    ["guide", "notes", "example"]
+  );
+});
+
 test("large screenshots retain originals for zoom and provide smaller article sources", async () => {
   const properties = {src: "/images/argocd-hostname.png"};
   await rehypePublicImages()({tagName: "img", properties});

@@ -2,6 +2,7 @@
 title: "零基础看懂 ai infra：从一张 gpu 到大模型服务"
 description: "沿着大模型训练和推理的真实工作流程，理解 gpu、nvlink、infiniband、nccl、模型并行、kubernetes 调度、存储与推理优化等常见概念。"
 pubDatetime: 2026-09-15T14:08:24+08:00
+featured: true
 tags: ["ai", "云原生", "学习笔记"]
 ---
 

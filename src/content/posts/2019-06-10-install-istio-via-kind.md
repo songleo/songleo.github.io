@@ -1,6 +1,6 @@
 ---
 title: "通过kind部署istio"
-description: "需要提前部署好kind和helm。"
+description: "用 kind 创建本地 kubernetes 集群，通过 helm 2 安装 istio 所需的资源和组件，再检查安装结果并演示卸载步骤。"
 pubDatetime: 2019-06-10T00:12:05+08:00
 tags: ["kubernetes", "部署"]
 ---

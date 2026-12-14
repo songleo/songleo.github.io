@@ -1,5 +1,5 @@
 ---
-title: "python技巧分享（十五）"
+title: "python技巧分享（十五）｜匿名函数与 Counter 计数"
 description: "用 lambda 定义匿名函数，用 issubclass 判断继承关系，再用 Counter 找出列表中出现次数最多的三个字母。"
 pubDatetime: 2018-08-16T00:12:05+08:00
 tags: ["python", "开发", "最佳实践"]

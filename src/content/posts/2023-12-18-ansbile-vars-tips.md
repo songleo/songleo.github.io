@@ -1,6 +1,6 @@
 ---
 title: "ansible变量tips"
-description: "在ansible中，定义和传递变量是一个非常重要的功能，因为它允许你管理和使用不同的配置和环境。以下是ansible中定义和传递变量的主要方式，以及它们的使用示例："
+description: "对照 inventory、playbook、role 和命令行中的写法，看看 ansible 如何定义和传递变量，以及如何引用任务结果和 facts。"
 pubDatetime: 2023-12-18T00:12:05+08:00
 tags: ["ansible", "自动化", "最佳实践"]
 ---

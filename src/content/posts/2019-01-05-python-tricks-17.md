@@ -1,5 +1,5 @@
 ---
-title: "python技巧分享（十七）"
+title: "python技巧分享（十七）｜获取文件绝对路径与修改进程名"
 description: "获取文件的绝对路径，用 setproctitle 修改进程名，以及如何把一个长字符串分成多行来写。"
 pubDatetime: 2019-01-05T00:12:05+08:00
 tags: ["python", "开发", "最佳实践"]

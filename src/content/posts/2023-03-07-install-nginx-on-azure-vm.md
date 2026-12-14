@@ -1,6 +1,6 @@
 ---
 title: "在azure vm中安装nginx"
-description: "我创建的是ubuntu，记得打开80和443端口，如果你需要支持https的话。给vm设置相应的域名，如yourvm.eastus.cloudapp.azure.com"
+description: "在 azure 上创建 ubuntu 虚拟机，设置域名和端口，通过 ssh 连接后安装 nginx，最后用浏览器访问站点。"
 pubDatetime: 2023-03-07T00:12:05+08:00
 tags: ["azure", "网络", "部署"]
 ---

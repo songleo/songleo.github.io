@@ -1,6 +1,6 @@
 ---
 title: "自动化学习之基于awx构建自动化系统"
-description: "automation-learning-building-an-automation-system-based-on-awx"
+description: "用 kind 在本地搭建 kubernetes 集群，安装 ingress-nginx 和 awx operator，部署 awx 并检查服务能否正常访问。"
 pubDatetime: 2024-01-07T00:12:05+08:00
 tags: ["ansible", "自动化", "学习笔记"]
 ---

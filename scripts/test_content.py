@@ -149,11 +149,24 @@ class ContentChecks(unittest.TestCase):
 
     def test_duplicate_titles_only_apply_to_articles(self):
         for name in ("one", "two"):
-            self.write(f"posts/{name}/index.html", '<title>Same title</title><meta property="og:type" content="article">')
+            self.write(f"posts/{name}/index.html", '<title>Same title</title><meta property="og:type" content="article">'
+                       f'<meta name="description" content="{name}">')
         for name in ("2", "3"):
             self.write(f"posts/{name}/index.html", '<title>Listing</title>')
         self.assertEqual(2, len(self.issues()))
         self.assertTrue(all(i[0] == "duplicate-title" for i in self.issues()))
+
+    def test_article_descriptions_are_required_and_distinct(self):
+        article = '<meta property="og:type" content="article">'
+        summary = '<meta name="description" content="About    Python">'
+        self.write("posts/one/index.html", article + "<title>First</title>")
+        self.assertEqual("invalid-description", self.issues()[0][0])
+        self.write("posts/one/index.html", article + "<title>First</title>" + summary * 2)
+        self.assertEqual("invalid-description", self.issues()[0][0])
+        self.write("posts/one/index.html", article + "<title>First</title>" + summary)
+        self.write("posts/two/index.html", article + "<title>Second</title>"
+                   '<meta name="description" content="about python">')
+        self.assertEqual(["duplicate-description"] * 2, [issue[0] for issue in self.issues()])
 
     def test_exceptions_are_exact_and_stale_entries_fail(self):
         self.write("index.html", '<a href="http://localhost:8080/">Local</a>')
@@ -247,7 +260,12 @@ class ContentChecks(unittest.TestCase):
         meta = self.dist / "pagefind/pagefind.zh-cn_a.pf_meta"
         meta.write_bytes(gzip.compress(b"zh-cn_b zh-cn_c"))
         check_search(self.dist, pages, 1)
-        meta.write_bytes(gzip.compress(b"zh-cn_b zh-cn_d"))
+        meta.write_bytes(gzip.compress(b"zh-cn_b zh-cn_c zh-cn_f"))
+        with self.assertRaisesRegex(ValueError, "Incomplete Pagefind"):
+            check_search(self.dist, pages, 1)
+        self.write("pagefind/filter/zh-cn_f.pf_filter", "test")
+        check_search(self.dist, pages, 1)
+        meta.write_bytes(gzip.compress(b"zh-cn_b zh-cn_d zh-cn_f"))
         with self.assertRaisesRegex(ValueError, "Incomplete Pagefind"):
             check_search(self.dist, pages, 1)
 

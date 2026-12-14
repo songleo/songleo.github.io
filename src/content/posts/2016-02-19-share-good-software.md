@@ -1,6 +1,6 @@
 ---
 title: "分享一些好用的软件"
-description: "这里列出一些我认为比较不错的软件，分享出来给大家！欢迎推荐补充！"
+description: "找文件用 listary，读书用 kindle，写 python 用 yapf 格式化代码。分享六款平时用得顺手的软件和插件。"
 pubDatetime: 2016-02-18T23:05:32+08:00
 tags: ["工具", "学习笔记"]
 ---

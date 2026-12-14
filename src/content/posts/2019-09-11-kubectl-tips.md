@@ -1,6 +1,6 @@
 ---
 title: "kubernetes命令tips"
-description: "kubectl使用指定的配置文件"
+description: "常用 kubectl 命令备忘，包括选择配置文件、按标签查找资源、更新镜像、转发端口和查看节点调度状态。"
 pubDatetime: 2019-09-11T00:12:05+08:00
 tags: ["kubernetes", "最佳实践", "云原生"]
 ---

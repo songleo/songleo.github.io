@@ -1,0 +1,103 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import IconArrowLeft from "@/assets/icons/IconArrowLeft.svg";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import config from "@/config";
+import { useTranslations } from "@/i18n";
+import { getPostUrl } from "@/utils/getPostPaths";
+import type { Series } from "@/utils/series";
+
+type Props = { series: Series; postId: string };
+
+const { series, postId } = Astro.props;
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+const items = series.posts.map(({ id, data, filePath }) => ({
+  id,
+  title: data.title,
+  description: data.description,
+  href: getPostUrl(id, filePath, locale),
+}));
+const current = items.findIndex(item => item.id === postId);
+const previous = items[current - 1];
+const next = items[current + 1];
+---
+
+<nav
+  data-series-nav
+  data-pagefind-ignore
+  aria-label={series.title}
+  class="border-border my-6 grid grid-cols-[auto_1fr] items-baseline gap-x-3 rounded-md border px-4 pt-3 pb-1"
+>
+  <div class="col-span-full flex items-baseline justify-between gap-3">
+    <a
+      href={getRelativeLocaleUrl(locale, `series/${series.slug}/`)}
+      class="text-accent font-medium underline-offset-4 hover:underline"
+    >
+      {series.title}
+    </a>
+    <span class="text-muted-foreground text-sm whitespace-nowrap tabular-nums">
+      {current + 1} / {items.length}
+    </span>
+  </div>
+
+  <details class="peer open:col-span-full">
+    <summary
+      class="cursor-pointer py-3 text-sm underline-offset-4 hover:underline"
+    >
+      {t.post.seriesContents}
+    </summary>
+    <ol class="divide-border mb-3 divide-y">
+      {
+        items.map(item => (
+          <li class="py-2">
+            {item.id === postId ? (
+              <span aria-current="page" class="font-bold">
+                {item.title}
+              </span>
+            ) : (
+              <a
+                href={item.href}
+                class="text-accent underline-offset-4 hover:underline"
+              >
+                {item.title}
+              </a>
+            )}
+            <p class="text-muted-foreground mt-1 text-sm">{item.description}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </details>
+
+  <div
+    class="text-accent flex flex-wrap justify-end gap-x-4 text-sm peer-open:hidden"
+  >
+    {
+      previous && (
+        <a
+          href={previous.href}
+          rel="prev"
+          class="flex items-center gap-1 py-3 underline-offset-4 hover:underline"
+        >
+          <IconArrowLeft aria-hidden="true" class="size-4 rtl:rotate-180" />
+          {t.post.previousPost}
+          <span class="sr-only">{previous.title}</span>
+        </a>
+      )
+    }
+    {
+      next && (
+        <a
+          href={next.href}
+          rel="next"
+          class="flex items-center gap-1 py-3 underline-offset-4 hover:underline"
+        >
+          {t.post.nextPost}
+          <span class="sr-only">{next.title}</span>
+          <IconArrowRight aria-hidden="true" class="size-4 rtl:rotate-180" />
+        </a>
+      )
+    }
+  </div>
+</nav>

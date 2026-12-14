@@ -1,6 +1,6 @@
 ---
 title: "自动化学习之使用playbook配置awx"
-description: "当部署完awx后，一般需要配置awx以运行playbook执行各种自动化任务。参考这篇文章部署awx：https://reborncodinglife.com/2024/01/07/automation-learning-build-an-automation-system-based-on-awx/"
+description: "用两个容器模拟远程主机，再用 ansible playbook 配置 awx 的项目、主机清单和凭据，最后查看作业输出，验证两台主机上的执行结果。"
 pubDatetime: 2024-01-07T00:12:05+08:00
 tags: ["ansible", "自动化", "学习笔记"]
 ---

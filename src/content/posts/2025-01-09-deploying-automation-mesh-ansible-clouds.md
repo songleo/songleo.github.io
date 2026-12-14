@@ -1,6 +1,6 @@
 ---
 title: "在ansible on clouds部署mesh"
-description: "选择public模式，方便访问aap"
+description: "在 azure 上给 aap 2.4 配置 automation mesh，连接控制器、中继节点和执行节点，记录网络排查和验证步骤。"
 pubDatetime: 2025-01-09T00:12:05+08:00
 tags: ["ansible", "自动化", "部署"]
 ---

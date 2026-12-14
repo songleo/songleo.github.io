@@ -1,6 +1,6 @@
 ---
 title: "sublime常用插件"
-description: "本文主要记录我经常使用的sublime插件，持续更新中。"
+description: "整理 sublime 里自动保存、比较文件、查看 git 改动和编写 go 代码的插件，以及通过 package control 安装插件时遇到的问题。"
 pubDatetime: 2019-05-26T00:12:05+08:00
 tags: ["工具", "最佳实践"]
 ---

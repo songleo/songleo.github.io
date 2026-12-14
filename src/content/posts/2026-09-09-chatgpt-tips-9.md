@@ -1,5 +1,5 @@
 ---
-title: "chatgpt小贴士（九）"
+title: "chatgpt小贴士（九）｜改进 skill，整理已安装的工具"
 description: "每次用完 skill 后让 chatgpt 提出改进建议，结合日常工作探索可用功能，再定期整理已安装的 skill、插件和 mcp。"
 pubDatetime: 2026-09-09T00:12:05+08:00
 tags: ["chatgpt", "codex", "tips"]

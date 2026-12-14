@@ -1,6 +1,6 @@
 ---
 title: "在ocp上使用prometheus监控用户应用"
-description: "在cluster-monitoring-config中添加以下字段："
+description: "在 openshift 中启用用户应用监控，配置访问权限，用 ServiceMonitor 采集示例应用的指标，再用 PrometheusRule 定义告警。"
 pubDatetime: 2020-03-01T12:12:05+08:00
 tags: ["prometheus", "可观测性", "云原生"]
 ---

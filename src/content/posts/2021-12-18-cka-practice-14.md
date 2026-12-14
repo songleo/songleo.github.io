@@ -1,6 +1,6 @@
 ---
-title: "cka练习（十四）"
-description: "cka/ckad应试指南：从docker到kubernetes完全攻略 ch-6"
+title: "cka练习（十四）｜挂载 emptyDir 临时卷与 hostPath 持久卷"
+description: "在 pod 中挂载 emptyDir 临时卷，再用 hostPath 创建 pv，通过 pvc 挂载到容器并检查卷的绑定状态。"
 pubDatetime: 2021-12-18T00:12:05+08:00
 tags: ["kubernetes", "cka", "考试认证"]
 ---

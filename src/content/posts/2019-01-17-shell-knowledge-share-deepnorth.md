@@ -1,6 +1,6 @@
 ---
 title: "shell相关知识分享"
-description: "cdpkg cdpython cdmatching cdsched cdd cdm cds"
+description: "从快速切换目录、缩短 git 和 docker 命令，到编译运行代码、自动安装和卸载，整理日常用到的 shell 别名、函数和快捷键。"
 pubDatetime: 2019-01-17T00:12:05+08:00
 tags: ["shell", "学习笔记"]
 ---

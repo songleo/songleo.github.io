@@ -1,4 +1,7 @@
 ---
+import { getCollection } from "astro:content";
+import { getArchiveDate } from "@/utils/getArchiveDate";
+import { postFilter } from "@/utils/postFilter";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
@@ -15,6 +18,34 @@ if (config.features.search !== "pagefind") {
 }
 
 const t = useTranslations(locale);
+const posts = await getCollection("posts", postFilter);
+const years = [
+  ...new Set(
+    posts.map(
+      ({ data }) =>
+        getArchiveDate(data.pubDatetime, data.timezone ?? config.site.timezone)
+          .year
+    )
+  ),
+].sort((a, b) => b - a);
+const tags = [...new Set(posts.flatMap(({ data }) => data.tags))].sort((a, b) =>
+  a.localeCompare(b, locale)
+);
+const labels = locale.startsWith("zh")
+  ? {
+      year: "发布年份",
+      tag: "文章标签",
+      years: "全部年份",
+      tags: "全部标签",
+      retry: "重新加载这条结果",
+    }
+  : {
+      year: "Publication year",
+      tag: "Post tag",
+      years: "All years",
+      tags: "All tags",
+      retry: "Retry this result",
+    };
 ---
 
 <Layout
@@ -35,6 +66,7 @@ const t = useTranslations(locale);
       data-count={t.pages.searchCount}
       data-empty={t.a11y.noResults}
       data-error={t.pages.searchError}
+      data-retry={labels.retry}
     >
       <label for="search-input" class="sr-only">{t.nav.search}</label>
       <input
@@ -46,6 +78,24 @@ const t = useTranslations(locale);
         spellcheck="false"
         class="border-muted-foreground bg-background focus-visible:outline-accent w-full rounded-md border p-3 focus-visible:outline-2 focus-visible:outline-offset-2"
       />
+      <div class="mt-3 grid grid-cols-2 gap-3">
+        <select
+          id="search-year"
+          aria-label={labels.year}
+          class="border-muted-foreground bg-background focus-visible:outline-accent min-w-0 rounded-md border p-2 focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          <option value="">{labels.years}</option>
+          {years.map(year => <option value={year}>{year}</option>)}
+        </select>
+        <select
+          id="search-tag"
+          aria-label={labels.tag}
+          class="border-muted-foreground bg-background focus-visible:outline-accent min-w-0 rounded-md border p-2 focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          <option value="">{labels.tags}</option>
+          {tags.map(tag => <option value={tag}>{tag}</option>)}
+        </select>
+      </div>
     </form>
     <p class="my-4" id="search-status" role="status"></p>
     <ul id="search-results" class="space-y-6"></ul>
@@ -77,9 +127,35 @@ const t = useTranslations(locale);
     data(): Promise<{
       url: string;
       meta: { title: string };
-      plain_excerpt: string;
+      excerpt: string;
     }>;
   };
+
+  type Article = Awaited<ReturnType<Result["data"]>>;
+
+  function renderArticle(item: HTMLElement, article: Article) {
+    const link = document.createElement("a");
+    link.href = article.url;
+    link.dataset.astroReload = "";
+    link.className = "text-accent text-lg font-medium hover:underline";
+    link.textContent = article.meta.title;
+    const summary = document.createElement("p");
+    // Pagefind escapes angle brackets before inserting its own <mark> pairs.
+    // Only reconstruct the highlights. Even literal HTML remains text.
+    for (const [index, part] of article.excerpt
+      .split(/<mark>(.*?)<\/mark>/gs)
+      .entries()) {
+      const text = part.replaceAll("&lt;", "<").replaceAll("&gt;", ">");
+      if (index % 2) {
+        const mark = document.createElement("mark");
+        mark.textContent = text;
+        mark.className = "bg-accent text-accent-foreground rounded-sm";
+        summary.append(mark);
+      } else summary.append(text);
+    }
+    item.replaceChildren(link, summary);
+    return link;
+  }
 
   const titleMatch = (result: Result) =>
     Number(result.matchedMetaFields?.includes("title") ?? false);
@@ -91,6 +167,8 @@ const t = useTranslations(locale);
     const form = document.querySelector<HTMLFormElement>("#pagefind-search");
     if (!form?.hidden) return;
     const input = document.querySelector<HTMLInputElement>("#search-input")!;
+    const year = document.querySelector<HTMLSelectElement>("#search-year")!;
+    const tag = document.querySelector<HTMLSelectElement>("#search-tag")!;
     const status = document.querySelector<HTMLElement>("#search-status")!;
     const list = document.querySelector<HTMLElement>("#search-results")!;
     const more = document.querySelector<HTMLButtonElement>("#search-more")!;
@@ -105,11 +183,16 @@ const t = useTranslations(locale);
     // dozens of result fragments or move focus to a previously clicked item.
     const positionKey = "search-position";
     function takePosition() {
+      let raw: string | null;
       try {
-        const raw = sessionStorage.getItem(positionKey);
-        if (!raw) return;
+        raw = sessionStorage.getItem(positionKey);
         sessionStorage.removeItem(positionKey);
-        const { url, count, index } = JSON.parse(raw);
+      } catch {
+        raw = history.state?.searchPosition;
+      }
+      if (!raw) return;
+      try {
+        const { url, count, index, target } = JSON.parse(raw);
         if (
           url === window.location.href &&
           Number.isSafeInteger(count) &&
@@ -117,13 +200,34 @@ const t = useTranslations(locale);
           index >= 0 &&
           index < count
         )
-          return { count, index };
+          return { count, index, target };
       } catch {
-        // The URL alone still restores the search if storage is unavailable.
+        // Ignore malformed state from an earlier session.
       }
     }
 
     const position = takePosition();
+
+    function offerRetry(item: HTMLElement, result: Result, id: number) {
+      const retry = document.createElement("button");
+      retry.className = "text-accent py-2 underline underline-offset-4";
+      retry.textContent = labels.retry!;
+      retry.addEventListener("click", async () => {
+        retry.disabled = true;
+        try {
+          const article = await result.data();
+          if (!active(id)) return;
+          renderArticle(item, article).focus();
+          status.textContent = tplStr(labels.count!, { count: matches.length });
+        } catch {
+          if (!active(id)) return;
+          status.textContent = labels.error!;
+          retry.disabled = false;
+          retry.focus();
+        }
+      });
+      item.append(retry);
+    }
 
     async function showMore(id: number) {
       more.disabled = true;
@@ -134,7 +238,9 @@ const t = useTranslations(locale);
         offset + (previous?.count ?? pageSize)
       );
       try {
-        const articles = await Promise.all(batch.map(result => result.data()));
+        const articles = await Promise.allSettled(
+          batch.map(async result => result.data())
+        );
         if (!active(id)) return;
         // Only reorder the initial page, including when several batches are
         // restored together. Returning to a result must not move its index.
@@ -142,23 +248,38 @@ const t = useTranslations(locale);
           const term = normalize(input.value);
           const exact = articles
             .slice(0, pageSize)
-            .findIndex(article => normalize(article.meta.title) === term);
-          if (exact > 0) articles.unshift(...articles.splice(exact, 1));
+            .findIndex(
+              article =>
+                article.status === "fulfilled" &&
+                normalize(article.value.meta.title) === term
+            );
+          if (exact > 0) {
+            articles.unshift(...articles.splice(exact, 1));
+            batch.unshift(...batch.splice(exact, 1));
+          }
         }
-        for (const article of articles) {
+        // Retain one list item per result, including failed fragments, so the
+        // offset and the keyboard target remain stable across retries.
+        for (const [index, article] of articles.entries()) {
           const item = document.createElement("li");
-          const link = document.createElement("a");
-          link.href = article.url;
-          link.dataset.astroReload = "";
-          link.className = "text-accent text-lg font-medium hover:underline";
-          link.textContent = article.meta.title;
-          const summary = document.createElement("p");
-          summary.textContent = article.plain_excerpt;
-          item.append(link, summary);
+          if (article.status === "fulfilled")
+            renderArticle(item, article.value);
+          else offerRetry(item, batch[index], id);
           list.append(item);
         }
-        if (offset || previous)
-          list.children[previous?.index ?? offset]?.querySelector("a")?.focus();
+        if (offset || previous) {
+          // A failed exact-title match can return at a different rank on retry.
+          const selected = previous?.target
+            ? Array.from(list.querySelectorAll("a")).find(
+                link => link.href === previous.target
+              )
+            : undefined;
+          const fallback =
+            list.children[
+              previous?.index ?? offset
+            ]?.querySelector<HTMLElement>("a, button");
+          (selected ?? fallback)?.focus();
+        }
         status.textContent = matches.length
           ? tplStr(labels.count!, { count: matches.length })
           : labels.empty!;
@@ -176,7 +297,11 @@ const t = useTranslations(locale);
         // Pagefind creates this module after Astro finishes building the site.
         const pagefind = await import(/* @vite-ignore */ labels.module!);
         if (!active(id)) return;
-        const { results } = await pagefind.search(term);
+        const filters = {
+          ...(year.value && { year: year.value }),
+          ...(tag.value && { tag: tag.value }),
+        };
+        const { results } = await pagefind.search(term || null, { filters });
         if (!active(id)) return;
         // Pagefind already identifies title hits. Keep its relevance order
         // within each group without fetching any extra article fragments.
@@ -194,19 +319,25 @@ const t = useTranslations(locale);
       // Fragments stay out of HTTP requests and referrers, including on reload.
       const url = new URL(window.location.href);
       url.searchParams.delete("q");
-      url.hash = term ? new URLSearchParams({ q: term }).toString() : "";
+      const params = new URLSearchParams();
+      if (term) params.set("q", term);
+      if (year.value) params.set("year", year.value);
+      if (tag.value) params.set("tag", tag.value);
+      url.hash = params.toString();
       if (url.href !== window.location.href)
         history.replaceState(history.state, "", url.href);
       rememberBackUrl(url.href);
       list.replaceChildren();
       more.hidden = true;
-      status.textContent = term ? labels.searching! : "";
-      if (term) timer = window.setTimeout(() => run(term, id), 200);
+      status.textContent = url.hash ? labels.searching! : "";
+      if (url.hash) timer = window.setTimeout(() => run(term, id), 200);
     }
 
     function restore() {
       const url = new URL(window.location.href);
       const params = new URLSearchParams(url.hash.slice(1));
+      year.value = params.get("year") ?? "";
+      tag.value = params.get("tag") ?? "";
       input.value = (params.get("q") ?? url.searchParams.get("q") ?? "").slice(
         0,
         input.maxLength
@@ -220,20 +351,21 @@ const t = useTranslations(locale);
       if (!(event as InputEvent).isComposing) update();
     });
     input.addEventListener("compositionend", update);
+    year.addEventListener("change", update);
+    tag.addEventListener("change", update);
     list.addEventListener("click", event => {
       const link = event.target;
       if (!(link instanceof HTMLAnchorElement)) return;
+      const searchPosition = JSON.stringify({
+        url: window.location.href,
+        target: link.href,
+        count: list.childElementCount,
+        index: [...list.children].indexOf(link.parentElement!),
+      });
       try {
-        sessionStorage.setItem(
-          positionKey,
-          JSON.stringify({
-            url: window.location.href,
-            count: list.childElementCount,
-            index: [...list.children].indexOf(link.parentElement!),
-          })
-        );
+        sessionStorage.setItem(positionKey, searchPosition);
       } catch {
-        // The search itself works without storage.
+        history.replaceState({ ...history.state, searchPosition }, "");
       }
     });
     more.addEventListener("click", () => showMore(revision));

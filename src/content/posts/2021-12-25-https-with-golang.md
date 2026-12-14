@@ -1,6 +1,6 @@
 ---
 title: "go实现https认证"
-description: "user1作为server端，user2作为client端，即client端需要验证server端证书。"
+description: "为客户端和服务端分别签发证书，用 go 实现 https 单向认证和双向认证，对照两种方式下各自要验证的证书。"
 pubDatetime: 2021-12-25T00:12:05+08:00
 tags: ["golang", "安全"]
 ---

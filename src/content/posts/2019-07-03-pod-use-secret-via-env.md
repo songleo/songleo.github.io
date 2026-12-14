@@ -1,6 +1,6 @@
 ---
 title: "pod通过环境变量方式使用secret"
-description: "在pod中需要使用一些敏感信息，如passwd、apitoken等，一般通过secret将这些敏感信息传递给pod，本文主要介绍如何通过环境变量方式传递secret给pod使用，传递的secret主要有2个值，id和key，下面是详细步骤："
+description: "把两个配置值编码后写进 kubernetes Secret，通过环境变量传给 pod，再进入容器检查能否读到对应的值。"
 pubDatetime: 2019-07-03T00:12:05+08:00
 tags: ["kubernetes", "安全"]
 ---

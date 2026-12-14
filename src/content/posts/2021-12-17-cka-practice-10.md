@@ -1,6 +1,6 @@
 ---
-title: "cka练习（十）"
-description: "cka/ckad应试指南：从docker到kubernetes完全攻略 ch-10"
+title: "cka练习（十）｜用存活探针触发容器重启"
+description: "给 pod 配置执行命令的存活探针，删除探针要读取的文件，再从容器状态和事件里查看探测失败后的重启过程。"
 pubDatetime: 2021-12-17T00:12:05+08:00
 tags: ["kubernetes", "cka", "考试认证"]
 ---

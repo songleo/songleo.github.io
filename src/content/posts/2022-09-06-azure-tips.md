@@ -1,6 +1,6 @@
 ---
 title: "azure使用tips"
-description: "通过service principle登录"
+description: "用 azure cli 以服务主体身份登录、创建应用、查询虚拟机指标，记录如何查看公网地址和设置 aks 的访问限制。"
 pubDatetime: 2022-09-06T00:12:05+08:00
 tags: ["azure", "最佳实践"]
 ---

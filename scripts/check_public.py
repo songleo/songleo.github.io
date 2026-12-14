@@ -14,6 +14,14 @@ PATTERNS = {
     "client secret": rb"(?im)^\s*(?:sso_)?secret:\s*[\"']?[a-zA-Z0-9_-]{32,}\s*[\"']?\s*$",
     "Azure client secret": rb"(?i)\bdns_azure_sp_client_secret\s*=\s*[\"']?[a-z0-9_.~-]{24,}",
     "Kubernetes join token": rb"(?<!\S)--token[= ]+[a-z0-9]{6}\.[a-z0-9]{16}\b",
+    # Limit hex matching to kubectl authentication and static token CSV writes.
+    # Bare hashes also appear in public commit IDs and image digests.
+    "Kubernetes static token": rb"""(?x)
+        \bkubectl\b .*? \s --token(?:=|\s+) ["']? [a-fA-F0-9]{20,} (?=["'\s`]|$)
+        |
+        \becho\s+ ["']? [a-fA-F0-9]{20,},[\w.@-]+,\d+ (?:,[^>\r\n]*)? ["']?
+        \s* >>? \s* \S+\.csv\b
+    """,
     "Vault token": rb"(?<![\w.])(?:hv[sbr]\.[A-Za-z0-9_-]{20,}|[sb]\.[A-Za-z0-9_-]{24,})\b",
     "GitHub token": rb"\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{40,})\b",
     "Slack token": rb"\bxox[baprs]-[A-Za-z0-9-]{20,}\b",

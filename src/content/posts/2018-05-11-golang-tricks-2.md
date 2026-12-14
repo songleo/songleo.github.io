@@ -1,5 +1,5 @@
 ---
-title: "go技巧分享（二）"
+title: "go技巧分享（二）｜map 并发读写与结构体比较"
 description: "用 sync.RWMutex 保护并发读写的 map，序列化成 json 时忽略指定字段，再用 reflect.DeepEqual 比较两个结构体。"
 pubDatetime: 2018-05-11T00:05:00+08:00
 tags: ["golang", "开发", "最佳实践"]

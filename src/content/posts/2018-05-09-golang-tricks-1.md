@@ -1,5 +1,5 @@
 ---
-title: "go技巧分享（一）"
+title: "go技巧分享（一）｜代码静态检查与编译时传参"
 description: "用 go doc 查文档，用 go vet 找出编译时没发现的格式化输出错误，再通过 -X 选项把编译日期传给程序。"
 pubDatetime: 2018-05-09T00:05:00+08:00
 tags: ["golang", "开发", "最佳实践"]

@@ -1,5 +1,5 @@
 ---
-title: "shell技巧分享（六）"
+title: "shell技巧分享（六）｜用 grep 搜文本，用 find 找文件"
 description: "用 grep 在多个文件中查找字符串并显示行号，用 find 按名称查找目录和文件，再看看多网卡机器上如何查看 ip。"
 pubDatetime: 2018-06-12T00:05:00+08:00
 tags: ["shell", "运维", "最佳实践"]

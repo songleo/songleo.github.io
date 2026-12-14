@@ -4,6 +4,8 @@ import { stripBase, stripLocale } from "@/utils/withBase";
 import { tplStr, useTranslations } from "@/i18n";
 import config from "@/config";
 
+type Props = { currentLabel?: string };
+const { currentLabel } = Astro.props;
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
 
@@ -25,6 +27,7 @@ const decodeSegment = (value: string) => {
 };
 
 const navLabels: Record<string, string> = {
+  topics: t.nav.topics,
   posts: t.nav.posts,
   tags: t.nav.tags,
   about: t.nav.about,
@@ -33,6 +36,9 @@ const navLabels: Record<string, string> = {
 };
 
 const pageLabel = (page: string) => tplStr(t.pagination.page, { page });
+
+// Individual series live under /series/ but are listed in the knowledge base.
+if (breadcrumbList[0] === "series") breadcrumbList[0] = "topics";
 
 if (breadcrumbList[0] === "posts") {
   breadcrumbList.splice(
@@ -66,11 +72,16 @@ if (breadcrumbList[0] === "tags" && breadcrumbList[2]) {
         index + 1 === breadcrumbList.length ? (
           <li>
             <span
-              class:list={["capitalize opacity-75", { lowercase: index > 0 }]}
+              class:list={[
+                "opacity-75",
+                { lowercase: !currentLabel && index > 0 },
+              ]}
               aria-current="page"
             >
               {/* make the last part lowercase in Home > Tags > some-tag */}
-              {navLabels[breadcrumb] ?? decodeSegment(breadcrumb)}
+              {currentLabel ??
+                navLabels[breadcrumb] ??
+                decodeSegment(breadcrumb)}
             </span>
           </li>
         ) : (

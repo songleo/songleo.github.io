@@ -1,5 +1,5 @@
 ---
-title: "shell技巧分享（二）"
+title: "shell技巧分享（二）｜查找进程与批量结束进程"
 description: "用 ps 和 grep 查找相关进程，写个 shell 函数批量结束匹配的进程，顺便解决查询结果包含 grep 自身的问题。"
 pubDatetime: 2018-04-10T00:05:01+08:00
 tags: ["shell", "运维", "最佳实践"]

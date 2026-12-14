@@ -1,6 +1,6 @@
 ---
 title: "在aks上部署ansible-automation-platform"
-description: "aks version: 1.25.5 network type (plugin): kubenet private cluster: enabled application gateway ingress controller: enabled"
+description: "在私有 aks 集群中用 olm 安装 aap operator，部署 controller 和 hub，配置 ingress、https 和外部 postgresql 数据库。"
 pubDatetime: 2023-06-15T00:12:05+08:00
 tags: ["ansible", "azure", "自动化", "部署"]
 ---

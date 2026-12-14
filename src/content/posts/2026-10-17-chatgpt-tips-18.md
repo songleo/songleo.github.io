@@ -1,5 +1,5 @@
 ---
-title: "chatgpt小贴士（十八）"
+title: "chatgpt小贴士（十八）｜动手前确认需求和操作权限"
 description: "分享三个 chatgpt 使用小技巧：执行前复述需求、按清单清理缓存和中间文件，以及明确新环境的读写目录与操作权限。"
 pubDatetime: 2026-10-17T10:05:00+08:00
 tags: ["chatgpt", "codex", "tips"]

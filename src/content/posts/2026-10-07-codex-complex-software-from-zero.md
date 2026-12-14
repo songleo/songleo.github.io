@@ -2,6 +2,7 @@
 title: "从零用 codex 开发复杂软件：从一句需求到可验收的功能"
 description: "以假想 ai pipeline 为例，介绍怎样用 codex 澄清需求、比较方案、拆分任务、做出最小闭环，再逐步补齐测试、恢复、审查与交付。"
 pubDatetime: 2026-10-07T00:18:24+08:00
+featured: true
 tags: ["codex", "ai", "开发", "最佳实践"]
 ---
 

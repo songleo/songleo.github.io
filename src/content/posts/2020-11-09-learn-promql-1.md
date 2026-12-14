@@ -1,6 +1,6 @@
 ---
 title: "promql学习（一）"
-description: "至少包含一个指标名称或者一个标签。"
+description: "用 promql 按指标名和标签筛选时间序列，对比即时向量与范围向量，再用 offset 查看过去某个时间点的数据。"
 pubDatetime: 2020-11-09T12:12:05+08:00
 tags: ["prometheus", "可观测性", "学习笔记"]
 ---

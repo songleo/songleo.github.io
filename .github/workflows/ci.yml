@@ -50,3 +50,6 @@ jobs:
 
       - name: Check rendered content
         run: pnpm run check:content
+
+      - name: Exercise the built site in Chrome
+        run: pnpm run check:e2e

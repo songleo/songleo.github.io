@@ -1,6 +1,6 @@
 ---
-title: "red hat随笔（五）"
-description: "来red hat两年了，想写点文章记录一下在red hat的所见所闻，应该会写成一个系列文章，每次分享3点，这是第五篇，主要分享以下3点："
+title: "red hat随笔（五）｜用 github 协作，在 slack 求助"
+description: "刚到 red hat 时，我花了些时间适应新的办公工具。说说平时怎么用 google 工具办公、在 github 上协作，还能去 slack 的社区频道求助。"
 pubDatetime: 2022-04-04T00:12:05+08:00
 tags: ["red hat", "职场", "随笔"]
 ---

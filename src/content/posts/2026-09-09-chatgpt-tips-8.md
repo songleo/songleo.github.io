@@ -1,5 +1,5 @@
 ---
-title: "chatgpt小贴士（八）"
+title: "chatgpt小贴士（八）｜按任务难度选择模型和推理强度"
 description: "调试网页时按需开启 full cdp access，换模型后精简 skill 和配置，再根据任务难度选择模型与推理强度。"
 pubDatetime: 2026-09-09T00:12:05+08:00
 tags: ["chatgpt", "codex", "tips"]

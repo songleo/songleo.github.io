@@ -1,5 +1,5 @@
 ---
-title: "python技巧分享（十八）"
+title: "python技巧分享（十八）｜用具名元组定义常量，浅拷贝列表"
 description: "用具名元组定义常量，用 termcolor 在终端打印彩色文字，再看看把列表的浅拷贝传给函数时要注意什么。"
 pubDatetime: 2019-01-07T00:12:05+08:00
 tags: ["python", "开发", "最佳实践"]

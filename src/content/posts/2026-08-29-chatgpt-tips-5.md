@@ -1,5 +1,5 @@
 ---
-title: "chatgpt小贴士（五）"
+title: "chatgpt小贴士（五）｜把重复流程做成 skill"
 description: "把反复验证过的流程做成 skill，长任务中定期对照最初要求纠错，再把复杂任务拆成调研、方案、执行和验证四个阶段。"
 pubDatetime: 2026-08-29T00:12:05+08:00
 tags: ["chatgpt", "codex", "tips"]

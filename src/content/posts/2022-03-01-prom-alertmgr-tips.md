@@ -1,6 +1,6 @@
 ---
 title: "prometheus&alertmanager tips"
-description: "查看warning级别的alert"
+description: "记录几个 prometheus 查询例子，包括用直方图估算分位数、预测指标走势、判断采集任务是否正常，以及按级别查看告警。"
 pubDatetime: 2022-03-01T00:12:05+08:00
 tags: ["prometheus", "可观测性", "最佳实践"]
 ---

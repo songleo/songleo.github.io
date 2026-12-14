@@ -1,6 +1,6 @@
 ---
 title: "使用vector收集pod日志并转发到prometheus remote write"
-description: "ACM Hub：启用了observability service AKS cluster：将AKS导入到ACM"
+description: "用 vector 从 aks 的 pod 日志中提取错误信息，转成指标后通过 prometheus remote write 发送到 acm，在管理端配置并验证告警。"
 pubDatetime: 2022-01-21T00:12:05+08:00
 tags: ["kubernetes", "prometheus", "vector", "可观测性"]
 ---

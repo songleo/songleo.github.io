@@ -1,6 +1,6 @@
 ---
-title: "cka练习（六）"
-description: "cka/ckad应试指南：从docker到kubernetes完全攻略 ch-13"
+title: "cka练习（六）｜用 NetworkPolicy 限制 pod 间的访问"
+description: "给四个 pod 设置不同的标签，用两份 NetworkPolicy 练习选择受策略约束的 pod 和允许访问它们的来源。"
 pubDatetime: 2021-11-30T12:12:05+08:00
 tags: ["kubernetes", "cka", "考试认证"]
 ---
@@ -92,7 +92,7 @@ spec:
   ingress:
   - from:
     - ipBlock:
-        cidr: 192.168.26.0/24
+        cidr: 192.0.2.0/24  # 换成实际允许访问的来源网段
     ports:
     - protocol: TCP
       port: 80

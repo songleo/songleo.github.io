@@ -1,6 +1,6 @@
 ---
 title: "配置新mac"
-description: "chrome dash docker desktop podman desktop iterm mysql workbench qq music redis insight slack visual studio code vmware fusion wechat"
+description: "换一台 mac，怎样把常用的开发环境配回来？列出要装的桌面软件、命令行工具，以及 git、bash 和远程登录相关的设置。"
 pubDatetime: 2024-03-07T00:12:05+08:00
 tags: ["macos", "学习笔记"]
 ---
@@ -57,11 +57,13 @@ tags: ["macos", "学习笔记"]
 
 #### git
 
+以下姓名、邮箱和主机映射均为示例，使用时请换成自己的配置。
+
 ```
-ssh-keygen -t rsa -b 4096 -C "ssli@redhat.com"
+ssh-keygen -t rsa -b 4096 -C "user@example.com"
 cat ~/.ssh/id_rsa.pub
-git config --global user.email "ssli@redhat.com"
-git config --global user.name "Song Song Li"
+git config --global user.email "user@example.com"
+git config --global user.name "Your Name"
 git config --global color.ui auto
 git config --global --add --bool push.autoSetupRemote true
 ```
@@ -70,12 +72,12 @@ git config --global --add --bool push.autoSetupRemote true
 
 ```
 # local vm
-192.168.0.121 h1
-192.168.0.122 h2
-192.168.0.133 h3
+192.0.2.11 h1
+192.0.2.12 h2
+192.0.2.13 h3
 
 # private-cloud
-192.168.0.107 www.private-cloud.com
+192.0.2.16 cloud.example.com
 
 # github
 # 192.30.255.112 github.com

@@ -1,5 +1,5 @@
 ---
-title: "shell技巧分享（五）"
+title: "shell技巧分享（五）｜重定向输出，用 tee 保存日志"
 description: "如何分别重定向标准输出和标准错误？再用 tee 把屏幕输出保存到日志，用 alias 快速进入上层目录并列出文件。"
 pubDatetime: 2018-06-05T00:05:00+08:00
 tags: ["shell", "运维", "最佳实践"]

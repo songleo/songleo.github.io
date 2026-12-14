@@ -1,5 +1,5 @@
 ---
-title: "shell技巧分享（一）"
+title: "shell技巧分享（一）｜用 sed 替换文本，复用上条命令的参数"
 description: "用 sed 替换文件中的字符串，按 Alt+. 复用上一条命令的最后一个参数，再用 alias 把 ls 和 grep 合成一条命令。"
 pubDatetime: 2018-04-03T00:05:01+08:00
 tags: ["shell", "运维", "最佳实践"]

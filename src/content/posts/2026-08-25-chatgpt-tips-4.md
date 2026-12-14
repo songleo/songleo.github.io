@@ -1,5 +1,5 @@
 ---
-title: "chatgpt小贴士（四）"
+title: "chatgpt小贴士（四）｜用 computer use 操作本地应用"
 description: "用 computer use 操作没有 api 的本地应用，把长期习惯存进记忆，遇到复杂任务先让 chatgpt 列出风险和未知项。"
 pubDatetime: 2026-08-25T00:12:05+08:00
 tags: ["chatgpt", "codex", "tips"]

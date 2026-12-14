@@ -1,6 +1,6 @@
 ---
 title: "软件工具分享（一）"
-description: "分享我日常工作中经常使用且觉得不错的软件工具，每次分享3个。"
+description: "在 chrome 里用 auto copy 自动复制选中的内容，用 grammarly 检查英文拼写和语法，再用 dash 管理常用代码片段。"
 pubDatetime: 2020-04-13T12:12:05+08:00
 tags: ["工具", "学习笔记"]
 ---

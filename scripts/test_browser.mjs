@@ -98,21 +98,48 @@ function loadSearch(search, sessionStorage) {
     dataset: {
       module: "/pagefind/pagefind.js",
       searching: "正在搜索",
+      retry: "重试",
       empty: "没有结果",
       error: "加载失败",
     },
   });
   const status = new Element();
+  const year = new Element();
+  const tag = new Element();
+  env.elements.set("#search-year", year);
+  env.elements.set("#search-tag", tag);
   env.elements.set("#pagefind-search", form);
   env.elements.set("#search-input", input);
   env.elements.set("#search-status", status);
-  env.elements.set(
-    "#search-results",
-    Object.assign(new Element(), {
-      replaceChildren() {},
-      childElementCount: 0,
-    })
-  );
+  class SearchNode extends Element {
+    children = [];
+    dataset = {};
+    constructor(name) {
+      super();
+      this.name = name;
+    }
+    get childElementCount() {
+      return this.children.length;
+    }
+    append(...nodes) {
+      this.children.push(...nodes);
+    }
+    replaceChildren(...nodes) {
+      this.children = nodes;
+    }
+    querySelector() {
+      return this.children[0];
+    }
+    querySelectorAll() {
+      return this.children.map(item => item.children[0]);
+    }
+    focus() {
+      env.document.activeElement = this;
+    }
+  }
+  env.document.createElement = name => new SearchNode(name);
+  const list = new SearchNode("ul");
+  env.elements.set("#search-results", list);
   env.elements.set("#search-more", new Element());
   const returns = [];
   const state = { marker: "preserve-router-state" };
@@ -160,7 +187,17 @@ function loadSearch(search, sessionStorage) {
     },
   });
   vm.runInContext(outputText, env.context);
-  return { ...env, input, status, location, returns, run: () => timer?.() };
+  return {
+    ...env,
+    input,
+    year,
+    tag,
+    list,
+    status,
+    location,
+    returns,
+    run: () => timer?.(),
+  };
 }
 
 test("search restores and clears private fragments without sending terms in the query", async () => {
@@ -198,22 +235,14 @@ test("an exact title outranks body results without loading extra fragments", asy
     matchedMetaFields: [1, 8].includes(index) ? ["title"] : undefined,
     data: async () => {
       loaded.push(index);
-      return { url: `/posts/${index}/`, meta: { title } };
+      return { url: `/posts/${index}/`, meta: { title }, excerpt: "" };
     },
   }));
   const env = loadSearch(async () => ({ results }));
-  const shown = [];
-  env.document.createElement = () => ({
-    dataset: {},
-    append(link) {
-      this.link = link;
-    },
-  });
-  env.elements.get("#search-results").append = item =>
-    shown.push(item.link.textContent);
   env.input.value = "我的书单";
   env.input.dispatchEvent(new Event("input"));
   await env.run();
+  const shown = env.list.children.map(item => item.children[0].textContent);
   assert.deepEqual(shown.slice(0, 3), ["我的书单", "我的阅读时间", "年度回顾"]);
   assert.equal(loaded.length, 8);
 });
@@ -225,38 +254,89 @@ test("returning to an expanded search restores the selected link only for the sa
       data: async () => ({
         url: `/posts/${index}/`,
         meta: { title: String(index) },
+        excerpt: "",
       }),
     }));
-    let position = JSON.stringify({ url: saved, count: 16, index: 10 });
+    // A previously missing result may now have moved the selected link.
+    let position = JSON.stringify({
+      url: saved,
+      count: 16,
+      index: 9,
+      target: "/posts/10/",
+    });
     const env = loadSearch(async () => ({ results }), {
       getItem: () => position,
       removeItem: () => {
         position = null;
       },
     });
-    let focused;
-    env.document.createElement = () => ({
-      dataset: {},
-      append(link) {
-        this.link = link;
-      },
-      querySelector() {
-        return this.link;
-      },
-      focus() {
-        focused = this.href;
-      },
-    });
-    const list = env.elements.get("#search-results");
-    list.children = [];
-    list.append = item => {
-      list.childElementCount = list.children.push(item);
-    };
     await env.run();
     assert.equal(position, null);
-    assert.equal(list.childElementCount, saved === url ? 16 : 8);
-    assert.equal(focused, saved === url ? "/posts/10/" : undefined);
+    assert.equal(env.list.childElementCount, saved === url ? 16 : 8);
+    assert.equal(
+      env.document.activeElement?.href,
+      saved === url ? "/posts/10/" : undefined
+    );
   }
+});
+
+test("year and tag filters combine in the fragment, with or without a query", async () => {
+  const calls = [];
+  const env = loadSearch(async (term, { filters }) => {
+    calls.push([term, { ...filters }]);
+    return { results: [] };
+  });
+  env.year.value = "2019";
+  env.tag.value = "网络";
+  env.tag.dispatchEvent(new Event("change"));
+  await env.run();
+  assert.deepEqual(calls[0], ["astro", { year: "2019", tag: "网络" }]);
+  env.input.value = "";
+  env.input.dispatchEvent(new Event("input"));
+  await env.run();
+  assert.deepEqual(calls[1], [null, { year: "2019", tag: "网络" }]);
+  const url = new URL(env.location.href);
+  assert.equal(url.search, "?sort=date");
+  env.tag.value = env.year.value = "";
+  env.window.dispatchEvent(new Event("hashchange"));
+  assert.equal(env.year.value, "2019");
+  assert.equal(env.tag.value, "网络");
+});
+
+test("retry only reloads the failed fragment, preserving slots, focus and safe marks", async () => {
+  const loaded = [];
+  const results = Array.from({ length: 10 }, (_, index) => ({
+    data: async () => {
+      loaded.push(index);
+      if (index === 0 && loaded.length === 1) throw new Error("offline");
+      return {
+        url: `/posts/${index}/`,
+        meta: { title: index === 2 ? "astro" : String(index) },
+        excerpt: "&lt;img&gt;<mark>astro</mark><script>bad</script>",
+      };
+    },
+  }));
+  const env = loadSearch(async () => ({ results }));
+  await env.run();
+  const items = env.list.children;
+  assert.equal(items.length, 8);
+  assert.equal(items[0].children[0].textContent, "astro");
+  const summary = items[0].children[1];
+  assert.equal(summary.children[0], "<img>");
+  assert.equal(summary.children[1].name, "mark");
+  assert.equal(summary.children[1].textContent, "astro");
+  assert.equal(summary.children[2], "<script>bad</script>");
+  const retry = items[1].children[0];
+  assert.equal(retry.name, "button");
+  env.elements.get("#search-more").dispatchEvent(new Event("click"));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(items.length, 10);
+  assert.equal(env.document.activeElement.href, "/posts/8/");
+  retry.dispatchEvent(new Event("click"));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(env.document.activeElement.href, "/posts/0/");
+  assert.equal(items[1].children[0].href, "/posts/0/");
+  assert.deepEqual(loaded, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0]);
 });
 
 test("search reports failures and ignores stale responses after clearing or navigation", async () => {

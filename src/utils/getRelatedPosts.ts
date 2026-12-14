@@ -15,12 +15,17 @@ const formats = new Set([
 ]);
 
 /** Use the same filtered, newest-first list as the adjacent post links. */
-export function getRelatedPosts(posts: Post[], index: number) {
+export function getRelatedPosts(
+  posts: Post[],
+  index: number,
+  seriesIds?: ReadonlySet<string>
+) {
   const tags = new Set(posts[index].data.tags);
   return posts
     .flatMap((post, candidate) => {
       // The current article and its immediate neighbours are already linked.
-      if (Math.abs(candidate - index) <= 1) return [];
+      if (Math.abs(candidate - index) <= 1 || seriesIds?.has(post.id))
+        return [];
       const shared = post.data.tags.filter(tag => tags.has(tag));
       if (!shared.some(tag => !formats.has(tag))) return [];
       const score = shared.reduce(

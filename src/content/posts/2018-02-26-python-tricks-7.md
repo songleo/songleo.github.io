@@ -1,5 +1,5 @@
 ---
-title: "python技巧分享（七）"
+title: "python技巧分享（七）｜is 和 == 的区别"
 description: "通过两个值相等的字符串看 is 和 == 的区别，再用下划线忽略多余的返回值，检查文件是否已关闭。"
 pubDatetime: 2018-02-26T20:04:01+08:00
 tags: ["python", "开发", "最佳实践"]

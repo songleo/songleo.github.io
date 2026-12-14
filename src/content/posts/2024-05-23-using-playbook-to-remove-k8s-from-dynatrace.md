@@ -1,6 +1,6 @@
 ---
 title: "使用playbook从dynatrace删除k8s集群"
-description: "在删除被dynatrace监控的集群时，需要及时将集群从dynatrace删除，以免遇到下面错误："
+description: "kubernetes 集群下线后，用 ansible playbook 调用 dynatrace 接口，查找并删除对应的监控配置，避免继续收到连接错误。"
 pubDatetime: 2024-05-23T00:12:05+08:00
 tags: ["kubernetes", "ansible", "dynatrace", "可观测性"]
 ---

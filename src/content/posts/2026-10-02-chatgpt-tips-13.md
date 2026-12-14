@@ -1,5 +1,5 @@
 ---
-title: "chatgpt小贴士（十三）"
+title: "chatgpt小贴士（十三）｜在本地复现 github actions 报错"
 description: "分享三个 ci 排查小技巧：提取失败步骤的证据、按真实命令本地复现，以及用最小修改和验证结果验收。"
 pubDatetime: 2026-10-02T09:00:00+08:00
 tags: ["chatgpt", "codex", "tips"]

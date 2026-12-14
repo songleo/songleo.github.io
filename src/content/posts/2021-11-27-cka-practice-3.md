@@ -1,5 +1,5 @@
 ---
-title: "cka练习（三）"
+title: "cka练习（三）｜排查节点故障，找出资源占用最高的 pod"
 description: "练习排查故障节点，找出 cpu 或内存使用率最高的 pod，并为 pod 添加 sidecar 容器。"
 pubDatetime: 2021-11-27T12:12:05+08:00
 tags: ["kubernetes", "cka", "考试认证"]

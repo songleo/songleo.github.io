@@ -1,5 +1,5 @@
 ---
-title: "chatgpt定时任务分享（五）"
+title: "chatgpt定时任务分享（五）｜每天学 slurm，每周发现开源工具"
 description: "分享三个我设置的 chatgpt 定时任务：slurm 每日入门与实战、每周开源工具雷达，以及 ai、hpc 和智算平台每日简报。"
 pubDatetime: 2026-10-18T09:38:15+08:00
 tags: ["chatgpt", "codex", "automation"]

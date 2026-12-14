@@ -1,5 +1,5 @@
 ---
-title: "python技巧分享（五）"
+title: "python技巧分享（五）｜用 pydoc 查文档，用 pyinstaller 打包脚本"
 description: "在命令行用 pydoc 查文档，用 pyinstaller 把脚本打包成独立的可执行文件，用 autopep8 格式化代码。"
 pubDatetime: 2018-01-31T22:59:00+08:00
 tags: ["python", "开发", "最佳实践"]

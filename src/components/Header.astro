@@ -27,6 +27,18 @@ const pathWithoutTrailingSlash =
 
 const currentPath = stripLocale(pathWithoutTrailingSlash, locale);
 
+const toolCount = [
+  features.showArchives,
+  features.search !== false,
+  features.lightAndDarkMode,
+].filter(Boolean).length;
+const toolClass =
+  toolCount === 3
+    ? "col-span-2"
+    : toolCount === 2
+      ? "col-span-3"
+      : "col-span-6";
+
 const currentItem = (path: string) => {
   if (currentPath === path) return "page";
   if (currentPath.startsWith(`${path}/`)) return "location";
@@ -73,9 +85,9 @@ const currentItem = (path: string) => {
       </button>
       <ul
         id="menu-items"
-        class="[&>li>a]:hover:text-accent mt-4 hidden w-full max-w-xs grid-cols-2 place-content-center gap-2 sm:mt-0 sm:flex sm:w-auto sm:max-w-none sm:gap-x-5 sm:gap-y-0 sm:[&>li]:h-8 [&>li>a]:block [&>li>a]:px-4 [&>li>a]:py-3 [&>li>a]:text-center [&>li>a]:font-medium sm:[&>li>a]:px-2 sm:[&>li>a]:py-1"
+        class="[&>li>a]:hover:text-accent mt-4 hidden w-full max-w-xs grid-cols-6 place-content-center gap-2 sm:mt-0 sm:flex sm:w-auto sm:max-w-none sm:gap-x-3 sm:gap-y-0 md:gap-x-5 sm:[&>li]:h-8 [&>li>a]:block [&>li>a]:px-4 [&>li>a]:py-3 [&>li>a]:text-center [&>li>a]:font-medium sm:[&>li>a]:px-2 sm:[&>li>a]:py-1"
       >
-        <li>
+        <li class="col-span-3">
           <a
             href={getRelativeLocaleUrl(locale, "posts")}
             aria-current={currentItem("/posts")}
@@ -84,7 +96,18 @@ const currentItem = (path: string) => {
             {t.nav.posts}
           </a>
         </li>
-        <li>
+        <li class="col-span-3">
+          <a
+            href={getRelativeLocaleUrl(locale, "topics/")}
+            aria-current={currentItem("/topics") ?? currentItem("/series")}
+            class:list={{
+              "active-nav": currentItem("/topics") || currentItem("/series"),
+            }}
+          >
+            {t.nav.topics}
+          </a>
+        </li>
+        <li class="col-span-3">
           <a
             href={getRelativeLocaleUrl(locale, "tags")}
             aria-current={currentItem("/tags")}
@@ -93,7 +116,7 @@ const currentItem = (path: string) => {
             {t.nav.tags}
           </a>
         </li>
-        <li>
+        <li class="col-span-3">
           <a
             href={getRelativeLocaleUrl(locale, "about")}
             aria-current={currentItem("/about")}
@@ -104,7 +127,7 @@ const currentItem = (path: string) => {
         </li>
         {
           features.showArchives && (
-            <li>
+            <li class={toolClass}>
               <LinkButton
                 href={getRelativeLocaleUrl(locale, "archives")}
                 aria-current={currentItem("/archives")}
@@ -129,7 +152,7 @@ const currentItem = (path: string) => {
         }
         {
           features.search !== false && (
-            <li class="col-span-1 flex items-center justify-center">
+            <li class:list={[toolClass, "flex items-center justify-center"]}>
               <LinkButton
                 href={getRelativeLocaleUrl(locale, "search")}
                 {...{ "data-astro-reload": "" }}
@@ -152,12 +175,7 @@ const currentItem = (path: string) => {
         }
         {
           features.lightAndDarkMode && (
-            <li
-              class:list={[
-                "flex items-center justify-center",
-                { "col-span-2": features.search === false },
-              ]}
-            >
+            <li class:list={["flex items-center justify-center", toolClass]}>
               <button
                 id="theme-btn"
                 class="focus-outline hover:[&>svg]:stroke-accent relative size-12 p-4 sm:size-8"

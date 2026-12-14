@@ -1,6 +1,6 @@
 ---
 title: "通过nfs方式创建pv/pvc"
-description: "在/etc/exports中添加一下内容："
+description: "配置 nfs 共享目录，创建并绑定 pv 和 pvc，在 pod 中写入测试文件。删除 pod 后重新挂载同一个 pvc，验证文件是否还在。"
 pubDatetime: 2020-03-23T12:12:05+08:00
 tags: ["kubernetes", "存储", "部署"]
 ---
@@ -35,13 +35,13 @@ $ systemctl restart nfs.service
 $ exportfs
 /root/share     10.0.0.0/8
 $ showmount -e
-Export list for ssli-ocp1-inf.fyre.ibm.com:
+Export list for nfs.example.com:
 /root/share    10.0.0.0/8
 ```
 
 ## 创建相应的pv和pvc
 
-pv.yaml如下：
+请将 `nfs.example.com` 换成节点能解析的 nfs 服务器域名，pv.yaml 如下：
 
 ```
 apiVersion: v1
@@ -56,7 +56,7 @@ spec:
   persistentVolumeReclaimPolicy: Recycle
   volumeMode: Filesystem
   nfs:
-    server: 10.16.60.168
+    server: nfs.example.com
     path: "/root/share"
 ```
 

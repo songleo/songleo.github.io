@@ -1,5 +1,5 @@
 ---
-title: "python技巧分享（四）"
+title: "python技巧分享（四）｜自定义对象输出与多属性排序"
 description: "用 __repr__ 打印更易读的对象，把对象属性转成 json 字符串，再按多个属性给对象列表排序。"
 pubDatetime: 2018-01-30T00:05:01+08:00
 tags: ["python", "开发", "最佳实践"]

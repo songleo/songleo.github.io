@@ -1,6 +1,6 @@
 ---
 title: "通过rbac给用户配置权限"
-description: "这里给viewer用户查看default namespace pod的权限，如下："
+description: "用 Role 和 RoleBinding 授予用户查看指定命名空间中 pod 的权限，再切换命名空间，验证 rbac 的授权范围。"
 pubDatetime: 2020-07-20T12:12:05+08:00
 tags: ["安全", "学习笔记"]
 ---

@@ -1,0 +1,37 @@
+---
+import { getCollection } from "astro:content";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Main from "@/components/Main.astro";
+import Card from "@/components/Card.astro";
+import Footer from "@/components/Footer.astro";
+import config from "@/config";
+import { getSeries, type Series } from "@/utils/series";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("posts");
+  return getSeries(posts).map(series => ({
+    params: { slug: series.slug },
+    props: { series },
+  }));
+}
+
+type Props = { series: Series };
+
+const { series } = Astro.props;
+---
+
+<Layout
+  title={`${series.title} | ${config.site.title}`}
+  description={series.description}
+>
+  <Header />
+  <Breadcrumb currentLabel={series.title} />
+  <Main pageTitle={series.title} pageDesc={series.description}>
+    <ol data-pagefind-ignore>
+      {series.posts.map(post => <Card {...post} />)}
+    </ol>
+  </Main>
+  <Footer />
+</Layout>

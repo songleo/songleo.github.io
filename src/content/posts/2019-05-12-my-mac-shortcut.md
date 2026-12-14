@@ -1,6 +1,6 @@
 ---
 title: "mac常用快捷键"
-description: "本文主要记录我初次使用mac过程中的常用快捷键，持续更新中。"
+description: "刚开始用 mac 时记下的快捷键，涵盖 bash 行内编辑、iterm2 窗口切换和 sublime 分屏、复制代码及恢复标签页。"
 pubDatetime: 2019-05-12T00:12:05+08:00
 tags: ["macos", "最佳实践", "工具"]
 ---

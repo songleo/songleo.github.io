@@ -1,6 +1,6 @@
 ---
-title: "cka练习（十三）"
-description: "cka/ckad应试指南：从docker到kubernetes完全攻略 ch-7"
+title: "cka练习（十三）｜用 Secret 注入环境变量，用 ConfigMap 挂载文件"
+description: "练习两种给容器传递配置的方法，把 Secret 中的值注入环境变量，把 ConfigMap 挂载成文件，再进入容器分别读取。"
 pubDatetime: 2021-12-18T00:12:05+08:00
 tags: ["kubernetes", "cka", "考试认证"]
 ---

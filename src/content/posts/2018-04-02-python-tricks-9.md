@@ -1,5 +1,5 @@
 ---
-title: "python技巧分享（九）"
+title: "python技巧分享（九）｜用 OrderedDict 记录顺序，用字典模拟 switch"
 description: "用 with 自动关闭文件，用 OrderedDict 记录插入顺序，再借助字典模拟 switch 语句。"
 pubDatetime: 2018-04-02T00:05:01+08:00
 tags: ["python", "开发", "最佳实践"]

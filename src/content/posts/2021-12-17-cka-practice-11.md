@@ -1,6 +1,6 @@
 ---
-title: "cka练习（十一）"
-description: "cka/ckad应试指南：从docker到kubernetes完全攻略 ch-9"
+title: "cka练习（十一）｜用 nodeSelector 控制 DaemonSet 调度"
+description: "对照两份 DaemonSet 配置，给节点加上磁盘类型标签，观察 nodeSelector 如何影响 pod 的调度。"
 pubDatetime: 2021-12-17T00:12:05+08:00
 tags: ["kubernetes", "cka", "考试认证"]
 ---

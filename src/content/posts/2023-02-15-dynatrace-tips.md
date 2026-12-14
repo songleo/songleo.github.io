@@ -1,6 +1,6 @@
 ---
 title: "dynatrace使用tips"
-description: "定义alert时可用的特殊变量 {alertcondition}：表示alert的条件，大于（above）或者小于（below） {baseline}：基线的违反值 {dims}：指标的所有维度数据，比如dt.entity.customdevice.name和dt.entity.customd..."
+description: "在 dynatrace 告警里显示指标名称、阈值和当前值，启用 azure 监控，再通过 api 创建和查询告警、管理实体标签。"
 pubDatetime: 2023-02-15T00:12:05+08:00
 tags: ["dynatrace", "可观测性", "最佳实践"]
 ---

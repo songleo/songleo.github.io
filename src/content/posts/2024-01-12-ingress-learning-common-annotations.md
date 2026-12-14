@@ -1,6 +1,6 @@
 ---
 title: "ingress学习之常用annotations"
-description: "指定与后端服务的通信协议。如果后端服务配置为只接受https连接，不使用此注解会导致连接失败，因为ingress默认使用http。"
+description: "后端只接受 https、需要强制跳转到 https，或者要改写路径时，该用哪些 nginx ingress 注解？结合配置例子逐个说明。"
 pubDatetime: 2024-01-12T00:12:05+08:00
 tags: ["kubernetes", "最佳实践", "学习笔记"]
 ---

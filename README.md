@@ -20,10 +20,13 @@ pnpm check:unit
 pnpm format:check
 pnpm build
 pnpm check:content
+pnpm check:e2e
 pnpm preview
 ```
 
-`check:unit` 运行浏览器交互和内容工具的回归测试，不依赖构建产物。`build` 先检查常见凭据格式，再运行 `astro check`，生成 `dist/` 和全文索引；`preview` 预览已构建的生产结果，不会自动重新构建。`check:content` 检查构建后的链接、资源、alt、新标签页语义和重复文章标题，具体范围及历史例外见 [内容质量说明](docs/content-quality.md)。
+`check:unit` 运行浏览器交互和内容工具的回归测试，不依赖构建产物。`build` 先检查常见凭据格式，再运行 `astro check`，生成 `dist/` 和全文索引；`preview` 预览已构建的生产结果，不会自动重新构建。`check:content` 检查构建后的链接、资源、alt、新标签页语义以及文章标题和摘要的唯一性。
+
+`pnpm check:e2e` 使用本机 Chrome 或 Chromium 对构建结果做桌面和手机宽度的交互测试。若浏览器不在默认路径，请设置 `CHROME_PATH`。具体范围及历史例外见 [内容质量说明](docs/content-quality.md)。
 
 ## 写作与目录
 
@@ -52,12 +55,14 @@ draft: true
 
 每篇文章使用 2—4 个已有相关标签。完成后删除 `draft: true` 或设为 `false`。草稿在开发和生产中均隐藏；非草稿的未来文章在开发模式可见，生产构建按发布时间及配置的提前量筛选（当前 15 分钟）。时间到达本身不会触发构建，需后续推送或手动触发部署。
 
+首页推荐使用文章的 `featured: true`，推荐文章不重复出现在首页最近文章中。知识库的专题、入门文章顺序和标签匹配规则在 `src/utils/topics.ts`。系列清单在 `src/utils/series.ts`，已登记的系列按文件名结尾的编号排序。新增文章时保留系列前缀，使用独立编号，避免修改既有路径。
+
 保持已发布文件名稳定，旧 `/年/月/日/slug/` 地址由专用路由重定向。不要为日常写作运行 `scripts/migrate_jekyll_posts.py`，它可能覆盖人工维护的 front matter。完整协作规则见 [AGENTS.md](AGENTS.md)，主题来源见 [ASTROPAPER_SOURCE.md](ASTROPAPER_SOURCE.md)。
 
 ## 发布与边界
 
 1. 在修改分支完成编辑与检查，提交前运行 `git diff --check`，仅包含本次范围内文件。
-2. pull request 触发 `.github/workflows/ci.yml`，检查代码、格式、构建和内容质量。
+2. pull request 触发 `.github/workflows/ci.yml`，检查代码、格式、构建、内容质量和浏览器交互。
 3. 获得发布授权后合入 `main`；推送自动触发 `.github/workflows/deploy.yml`。也可从 actions 手动运行，但这同样是正式发布操作。
 4. 部署工作流使用固定 pnpm 版本和 node.js 24，通过 `withastro/action` 构建、检查并上传产物，再由 `actions/deploy-pages` 发布到 `github-pages` 环境。
 

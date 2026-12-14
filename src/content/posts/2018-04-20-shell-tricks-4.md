@@ -1,5 +1,5 @@
 ---
-title: "shell技巧分享（四）"
+title: "shell技巧分享（四）｜命令行快捷键与 bash 脚本调试"
 description: "分享八个常用的命令行快捷键，演示用 bash 的 -x 选项调试脚本，以及如何在脚本里获取脚本所在目录。"
 pubDatetime: 2018-04-20T00:05:00+08:00
 tags: ["shell", "运维", "最佳实践"]

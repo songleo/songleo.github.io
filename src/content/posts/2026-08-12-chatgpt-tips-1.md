@@ -1,5 +1,5 @@
 ---
-title: "chatgpt小贴士（一）"
+title: "chatgpt小贴士（一）｜在手机上继续电脑里的 codex 任务"
 description: "我用 chatgpt 定时整理消息，在手机上远程查看和继续电脑里的 codex 任务，还用 chrome 插件处理登录后的网页。"
 pubDatetime: 2026-08-12T00:12:05+08:00
 tags: ["chatgpt", "codex", "tips"]

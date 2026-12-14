@@ -1,6 +1,6 @@
 ---
 title: "azure dns zone"
-description: "azure dns zone是azure提供的一项托管服务，用于托管dns域名。dns即“域名系统”，是用于将易于理解的域名转换为机器可理解的ip地址的互联网系统。如果把互联网看作一座巨大的城市，那么dns就像是城市中的路标，而azure dns zone就像是管理这些路标的服务机构。azur..."
+description: "什么时候该用公有或私有 dns 区域？结合网站域名解析的例子，看看怎样在 azure dns 中配置记录，让不同子域名指向站点。"
 pubDatetime: 2023-07-08T00:12:05+08:00
 tags: ["azure", "网络"]
 ---

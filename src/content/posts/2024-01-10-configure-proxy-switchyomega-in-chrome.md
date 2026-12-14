@@ -1,6 +1,6 @@
 ---
 title: "在chrome中配置proxy switchyomega"
-description: "可以添加自己的代理服务器，比如："
+description: "在 chrome 的 switchyomega 里设置代理服务器和例外列表，让需要直连的地址绕过代理。"
 pubDatetime: 2024-01-10T00:12:05+08:00
 tags: ["chrome", "网络"]
 ---

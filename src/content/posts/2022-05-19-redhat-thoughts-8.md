@@ -1,6 +1,6 @@
 ---
-title: "red hat随笔（八）"
-description: "来red hat两年了，想写点文章记录一下在red hat的所见所闻，应该会写成一个系列文章，每次分享3点，这是第八篇，主要分享以下3点："
+title: "red hat随笔（八）｜夏季工作时间与带新人的经历"
+description: "志愿者假期、夏季工作时间，还有陪新人熟悉团队的 onboarding buddy，这次聊聊这三件事和我带新人的经历。"
 pubDatetime: 2022-05-19T00:12:05+08:00
 tags: ["red hat", "职场", "随笔"]
 ---

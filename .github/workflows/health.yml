@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: weekly-blog-checks
@@ -14,7 +15,7 @@ concurrency:
 jobs:
   monitor:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
         with:
@@ -26,9 +27,35 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - name: Mobile Lighthouse scores
-        run: pnpm --silent check:lighthouse | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Fetch previous successful scheduled baseline
+        continue-on-error: true
+        timeout-minutes: 1
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY/actions"
+          previous=$(gh api "$api/workflows/health.yml/runs?event=schedule&branch=main&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
+          [[ "$previous" =~ ^[0-9]+$ ]] || exit 0
+          artifact=$(gh api "$api/runs/$previous/artifacts?name=lighthouse-metrics" --jq '.artifacts[] | select(.expired == false and .size_in_bytes < 65536) | .id')
+          [[ "$artifact" =~ ^[0-9]+$ ]] || exit 0
+          gh api "$api/artifacts/$artifact/zip" > "$RUNNER_TEMP/baseline.zip"
+      - name: Mobile Lighthouse scores
+        id: lighthouse
+        shell: bash
+        run: |
+          python scripts/lighthouse_report.py --baseline "$RUNNER_TEMP/baseline.zip" \
+            --output "$RUNNER_TEMP/lighthouse.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Retain numeric Lighthouse metrics
+        if: steps.lighthouse.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@v6
+        with:
+          name: lighthouse-metrics
+          path: ${{ runner.temp }}/lighthouse.json
+          retention-days: 60
+          if-no-files-found: error
+          overwrite: true
       - name: Check external links without publishing destinations
         if: ${{ !cancelled() && hashFiles('dist/index.html') != '' }}
         shell: bash

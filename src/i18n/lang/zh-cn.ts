@@ -3,6 +3,7 @@ import type { UIStrings } from "../types";
 export default {
   nav: {
     home: "首页",
+    topics: "知识库",
     posts: "文章",
     tags: "标签",
     about: "关于",
@@ -19,6 +20,7 @@ export default {
     backToTop: "返回顶部",
     goBack: "返回",
     editPage: "编辑文章",
+    seriesContents: "系列目录",
     contents: "文章目录",
     relatedPosts: "相关文章",
     previousPost: "上一篇",

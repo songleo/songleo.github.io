@@ -1,5 +1,5 @@
 ---
-title: "cka练习（二）"
+title: "cka练习（二）｜维护节点与升级集群"
 description: "练习给 service account 绑定集群角色、维护节点和升级 kubernetes 集群。"
 pubDatetime: 2021-11-20T12:12:05+08:00
 tags: ["kubernetes", "cka", "考试认证"]

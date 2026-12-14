@@ -1,6 +1,7 @@
 export interface UIStrings {
   nav: {
     home: string;
+    topics: string;
     posts: string;
     tags: string;
     about: string;
@@ -17,6 +18,7 @@ export interface UIStrings {
     backToTop: string;
     goBack: string;
     editPage: string;
+    seriesContents: string;
     contents: string;
     relatedPosts: string;
     previousPost: string;

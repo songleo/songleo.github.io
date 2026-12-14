@@ -1,5 +1,5 @@
 ---
-title: "chatgpt小贴士（十二）"
+title: "chatgpt小贴士（十二）｜清理闲置 worktree 和无关对话"
 description: "分享三个 chatgpt 使用小技巧：及时清理不用的 worktree、整理项目与对话上下文，以及安全登记常用环境信息。"
 pubDatetime: 2026-09-26T17:09:41+08:00
 tags: ["chatgpt", "codex", "tips"]

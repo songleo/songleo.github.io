@@ -1,6 +1,6 @@
 ---
 title: "常用网络调试命令"
-description: "检查一个域名是否能够解析为正确的ip地址，验证本地dns服务器是否工作正常。"
+description: "网站访问失败时，先用 nslookup 或 host 查看域名解析，再用 traceroute 检查路由、用 curl 查看 http 返回码。"
 pubDatetime: 2024-11-23T00:12:05+08:00
 tags: ["网络", "故障排查", "最佳实践", "工具"]
 ---

@@ -1,6 +1,6 @@
 ---
 title: "mac常用软件"
-description: "本文主要记录我经常使用的mac软件，持续更新中。"
+description: "分享在 mac 上用来切换应用、从 finder 打开终端、查 api 文档、管理代码片段和检查英文语法的几款软件。"
 pubDatetime: 2019-05-27T00:12:05+08:00
 tags: ["macos", "最佳实践", "工具"]
 ---

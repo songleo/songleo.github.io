@@ -1,5 +1,5 @@
 ---
-title: "python技巧分享（十四）"
+title: "python技巧分享（十四）｜生成排列组合与创建临时文件"
 description: "用 itertools 生成排列和组合，用 tempfile 创建能自动删除的临时文件，再把提示信息打印到标准错误。"
 pubDatetime: 2018-08-13T00:12:05+08:00
 tags: ["python", "开发", "最佳实践"]

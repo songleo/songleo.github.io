@@ -1,6 +1,6 @@
 ---
 title: "docker运行grafana和prometheus"
-description: "使用docker方式启动prometheus："
+description: "用 docker 分别启动 prometheus 和 grafana，在 grafana 里添加并测试 prometheus 数据源，导入监控面板查看指标。"
 pubDatetime: 2020-03-17T18:23:05+08:00
 tags: ["docker", "prometheus", "grafana", "可观测性"]
 ---

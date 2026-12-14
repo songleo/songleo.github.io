@@ -1,6 +1,6 @@
 ---
 title: "argocd配置插件"
-description: "argocd提供了插件功能，方便集成更多个配置管理工具，这里演示如何配置一个插件："
+description: "在 argocd 的 ConfigMap 里定义插件，再为应用启用它，试着在部署前把副本数从两个改成一个。"
 pubDatetime: 2022-01-12T00:12:05+08:00
 tags: ["argocd", "工具"]
 ---

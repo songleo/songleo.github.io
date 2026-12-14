@@ -1,5 +1,5 @@
 ---
-title: "chatgpt小贴士（二）"
+title: "chatgpt小贴士（二）｜把 codex 接入工单系统"
 description: "把 codex 接入 redmine 或 jira 处理 issue，从当前消息分支到新聊天尝试不同方案，再让 chatgpt 根据工作记录推荐工具。"
 pubDatetime: 2026-08-15T00:12:05+08:00
 tags: ["chatgpt", "codex", "tips"]

@@ -1,6 +1,6 @@
 ---
 title: "clowder tips"
-description: "假设要部署一个hello-api app,目录结构如下："
+description: "用一个简单的 api 应用说明 clowder 的三份配置文件各管什么，从注册应用、描述部署到声明数据库等资源依赖。"
 pubDatetime: 2026-03-13T00:12:05+08:00
 tags: ["ai", "最佳实践"]
 ---

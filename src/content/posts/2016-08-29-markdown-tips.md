@@ -1,6 +1,6 @@
 ---
 title: "markdown学习"
-description: "最早接触markdown是在github参与翻译一本开源电子书，在查看别人翻译完的内容时，会发现一些奇怪的字符。比如:"
+description: "从在 github 翻译电子书时遇到的符号说起，用例子演示 markdown 里的标题、列表、链接、代码、表格和图表。"
 pubDatetime: 2016-08-29T21:51:32+08:00
 tags: ["工具", "最佳实践", "学习笔记"]
 ---

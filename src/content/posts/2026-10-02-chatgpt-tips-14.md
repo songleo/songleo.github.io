@@ -1,5 +1,5 @@
 ---
-title: "chatgpt小贴士（十四）"
+title: "chatgpt小贴士（十四）｜用页面批注和截图验收前端修改"
 description: "分享三个前端验收小技巧：用内置浏览器打开真实页面、按明确流程检查状态，以及用页面批注和截图复验修改。"
 pubDatetime: 2026-10-02T09:01:00+08:00
 tags: ["chatgpt", "codex", "tips"]

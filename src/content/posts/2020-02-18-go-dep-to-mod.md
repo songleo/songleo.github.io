@@ -1,6 +1,6 @@
 ---
 title: "将go dep转换成go mod"
-description: "从go.mod中将相应的行删除。"
+description: "把 go 项目从 dep 迁移到 go modules，处理初始化时报错的依赖，固定 kubernetes 相关包的版本，再清理依赖并编译。"
 pubDatetime: 2020-02-18T00:12:05+08:00
 tags: ["golang", "学习笔记"]
 ---

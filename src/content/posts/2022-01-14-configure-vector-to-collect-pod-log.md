@@ -1,6 +1,6 @@
 ---
 title: "在kubernetes中配置vector收集pod日志"
-description: "使用helm方式安装vector，这里只安装Agent，Agent主要负责收集kubernetes集群节点上的所有日志。"
+description: "用 helm 安装 vector agent，配置它只收集指定 pod 的日志，再到 pod 所在节点上核对采集结果。"
 pubDatetime: 2022-01-14T00:12:05+08:00
 tags: ["kubernetes", "vector", "日志", "云原生"]
 ---

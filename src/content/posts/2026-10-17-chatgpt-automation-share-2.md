@@ -1,5 +1,5 @@
 ---
-title: "chatgpt定时任务分享（二）"
+title: "chatgpt定时任务分享（二）｜每日学习一个组件，每月检查配置"
 description: "分享三个我设置的 chatgpt 定时任务：每周额度重置后提醒、每天认识一个产品组件，以及每月检查 chatgpt 和 codex 配置。"
 pubDatetime: 2026-10-17T20:00:00+08:00
 tags: ["chatgpt", "codex", "automation"]

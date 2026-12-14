@@ -1,5 +1,5 @@
 ---
-title: "python技巧分享（十）"
+title: "python技巧分享（十）｜删除和筛选列表元素"
 description: "用 del 按索引或切片删除列表元素，原地清空列表，再用列表推导式分别筛选出奇数和偶数。"
 pubDatetime: 2018-04-16T00:05:00+08:00
 tags: ["python", "开发", "最佳实践"]

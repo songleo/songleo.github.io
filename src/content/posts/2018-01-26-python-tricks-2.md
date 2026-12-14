@@ -1,5 +1,5 @@
 ---
-title: "python技巧分享（二）"
+title: "python技巧分享（二）｜列表随机采样与函数计时"
 description: "如何简化 if 里的多条件判断？再用 random.sample 从列表中随机采样，用 timeit 测试函数运行时间。"
 pubDatetime: 2018-01-26T22:13:32+08:00
 tags: ["python", "开发", "最佳实践"]

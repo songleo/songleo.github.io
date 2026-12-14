@@ -1,6 +1,6 @@
 ---
-title: "容器网络（二）"
-description: "单机docker的容器是通过docker0网桥（虚拟交换机或者虚拟网桥）实现通信。如下："
+title: "容器网络（二）｜单机网桥与端口映射"
+description: "结合 docker 网络配置查看 bridge 和 docker0 网桥的关系，再把容器的端口映射到宿主机，验证转发结果。"
 pubDatetime: 2019-09-19T00:12:05+08:00
 tags: ["docker", "网络", "云原生"]
 ---

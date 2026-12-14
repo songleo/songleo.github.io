@@ -1,17 +1,16 @@
 ---
 title: "kubernetes静态token认证和kubeconfig认证"
-description: "这里仅创建了一个用户token-user1。"
+description: "分别用静态令牌和客户端证书访问 kubernetes，记录如何提交并批准证书签名请求、为用户授权和生成 kubeconfig。"
 pubDatetime: 2021-12-29T00:12:05+08:00
 tags: ["kubernetes", "安全", "云原生"]
 ---
 ## 启用静态token的功能
 
-这里仅创建了一个用户token-user1。
+这里仅创建一个用户 token-user1。示例中的 `api.cluster.example.com` 请换成实际的 api server 地址。切换到其他节点时，通过安全方式提供同一个 `TOKEN` 变量，勿将令牌写入命令历史。
 
 ```
-# openssl rand -hex 10
-d6a1ce8e27e69f093293
-# echo d6a1ce8e27e69f093293,token-user1,1 > token-user1.csv
+# TOKEN="$(openssl rand -hex 10)"
+# printf '%s,token-user1,1\n' "$TOKEN" > ../pki/token-user1.csv
 # ls ../pki/token-user1.csv
 ../pki/token-user1.csv
 # cat kube-apiserver.yaml | grep token-user1
@@ -30,12 +29,12 @@ clusterrole.rbac.authorization.k8s.io/token-user1 created
 clusterrolebinding.rbac.authorization.k8s.io/token-user1 created
 
 # 在其他节点执行以下命令访问集群
-# kubectl -s="https://192.168.0.140:6443" --insecure-skip-tls-verify=true --token="d6a1ce8e27e69f093293" get nodes
+# kubectl -s="https://api.cluster.example.com:6443" --insecure-skip-tls-verify=true --token="$TOKEN" get nodes
 NAME     STATUS   ROLES                  AGE     VERSION
 master   Ready    control-plane,master   4d13h   v1.22.2
 node1    Ready    <none>                 4d13h   v1.22.2
 node2    Ready    <none>                 4d13h   v1.22.2
-# kubectl -s="https://192.168.0.140:6443" --insecure-skip-tls-verify=true --token="d6a1ce8e27e69f093293" get po
+# kubectl -s="https://api.cluster.example.com:6443" --insecure-skip-tls-verify=true --token="$TOKEN" get po
 Error from server (Forbidden): pods is forbidden: User "token-user1" cannot list resource "pods" in API group "" in the namespace "default"
 ```
 
@@ -45,7 +44,7 @@ Error from server (Forbidden): pods is forbidden: User "token-user1" cannot list
 
 ```
 # openssl genrsa -out csr-user1.key 2048
-# openssl req -new -key csr-user1.key -out csr-user1.csr -subj "/CN=csr-user1/O=ssli"
+# openssl req -new -key csr-user1.key -out csr-user1.csr -subj "/CN=csr-user1/O=demo"
 # cat <<EOF | kubectl apply -f -
 apiVersion: certificates.k8s.io/v1
 kind: CertificateSigningRequest
@@ -100,7 +99,7 @@ contexts:
 current-context: csr-user1
 EOF
 
-# kubectl config --kubeconfig=csr-user1.yaml set-cluster cluster1 --server=https://192.168.0.140:6443 --certificate-authority=/etc/kubernetes/pki/ca.crt --embed-certs=true
+# kubectl config --kubeconfig=csr-user1.yaml set-cluster cluster1 --server=https://api.cluster.example.com:6443 --certificate-authority=/etc/kubernetes/pki/ca.crt --embed-certs=true
 # kubectl config --kubeconfig=csr-user1.yaml set-credentials csr-user1 --client-certificate=csr-user1.crt --client-key=csr-user1.key --embed-certs=true
 # kubectl config --kubeconfig=csr-user1.yaml set-context csr-user1 --cluster=cluster1 --namespace=default --user=csr-user1
 
