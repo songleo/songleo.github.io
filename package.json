@@ -47,14 +47,14 @@
     "@types/lodash.kebabcase": "^4.1.9",
     "@typescript-eslint/parser": "^8.75.0",
     "eslint": "^10.16.0",
-    "eslint-plugin-astro": "^2.1.1",
+    "eslint-plugin-astro": "^3.2.3",
     "lighthouse": "13.8.0",
     "pagefind": "^1.6.0",
-    "prettier": "3.9.3",
-    "prettier-plugin-astro": "0.14.1",
+    "prettier": "3.10.2",
+    "prettier-plugin-astro": "1.1.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "puppeteer-core": "26.1.0",
-    "typescript": "^6.0.3",
+    "typescript": "^7.0.2",
     "wawoff2": "^2.0.1"
   }
 }
