@@ -15,4 +15,4 @@ description: "关于我，以及这个博客。"
 
 > Don't Repeat Yourself.
 
-**Email:** lisong1205@126.com
+**Email:** lisong1205@gmail.com

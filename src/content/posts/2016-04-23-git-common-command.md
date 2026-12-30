@@ -108,7 +108,7 @@ tags: ["git", "最佳实践", "工具"]
 
     root@leo:test# git log
     commit 497327268b256014d137fe4417f0970b3d25ef31
-    Author: songleo <lisong1205@126.com>
+    Author: songleo <lisong1205@gmail.com>
     Date:   Sun Apr 24 13:33:19 2016 +0800
 
         first commit

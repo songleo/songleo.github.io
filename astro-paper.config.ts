@@ -33,7 +33,7 @@ export default defineAstroPaperConfig({
     },
     {
       name: "mail",
-      url: "mailto:lisong1205@126.com",
+      url: "mailto:lisong1205@gmail.com",
       linkTitle: "给 LEo 发邮件",
     },
   ],
