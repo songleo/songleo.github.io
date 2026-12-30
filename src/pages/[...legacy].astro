@@ -1,0 +1,26 @@
+---
+import { getCollection } from "astro:content";
+import LegacyRedirect from "@/components/LegacyRedirect.astro";
+import { getPostUrl } from "@/utils/getPostPaths";
+import legacyPosts from "@/utils/legacyPosts.json";
+import { postFilter } from "@/utils/postFilter";
+
+export async function getStaticPaths() {
+  // Jekyll used front matter dates, which occasionally differed from filenames.
+  // Keep those paths (d3eaf11) and the pre-rename Astro URL (f5fda38).
+  const posts = await getCollection("posts", postFilter);
+  const aliases = new Map(Object.entries(legacyPosts));
+
+  return posts.flatMap(post =>
+    (aliases.get(post.id) ?? []).map(path => ({
+      params: { legacy: path.slice(1, -1) },
+      props: {
+        title: post.data.title,
+        destination: getPostUrl(post.id, post.filePath),
+      },
+    }))
+  );
+}
+---
+
+<LegacyRedirect {...Astro.props} />

@@ -1,6 +1,6 @@
 ---
 title: "通过csr创建kubernetes用户"
-description: "通过csr创建kubernetes用户"
+description: "为 kubernetes 用户创建私钥、提交证书签名请求，获取证书并授权后，用新用户访问集群。"
 pubDatetime: 2020-07-21T12:12:05+08:00
 tags: ["kubernetes", "云原生"]
 ---

@@ -1,0 +1,76 @@
+@media print {
+  /* Keep the article title, date and version notice alongside the text. */
+  html:has(#article) {
+    color-scheme: light;
+    overflow: visible;
+    --background: white;
+    --foreground: black;
+    --muted-foreground: #333;
+    --accent: black;
+    --border: #aaa;
+  }
+
+  body:has(#article) {
+    display: block;
+    min-height: 0;
+    background: white;
+    color: black;
+  }
+
+  body:has(#article) > :not(main),
+  #main-content:has(#article) > :is(details, nav, #series-start),
+  #main-content:has(#article) button,
+  #article .heading-link,
+  #article ~ * {
+    display: none !important;
+  }
+
+  #main-content:has(#article),
+  #article {
+    padding: 0;
+    max-width: none;
+  }
+
+  #article :is(h2, h3, h4, h5, h6) {
+    break-after: avoid;
+  }
+
+  #article :is(tr, img, figure) {
+    break-inside: avoid;
+  }
+
+  #article img {
+    max-height: 85vh;
+    object-fit: contain;
+  }
+
+  #article :is(pre, [data-table-scroll], ul) {
+    overflow: visible;
+  }
+
+  #article pre,
+  #article pre code {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 9pt;
+  }
+
+  #article code,
+  #article pre,
+  #article pre span {
+    background: transparent !important;
+    color: black !important;
+  }
+
+  #article table {
+    table-layout: fixed;
+    min-width: 0;
+    font-size: 9pt;
+  }
+
+  #article :is(th, td) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

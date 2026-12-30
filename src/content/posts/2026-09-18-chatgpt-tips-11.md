@@ -1,5 +1,5 @@
 ---
-title: "chatgpt小贴士（十一）"
+title: "chatgpt小贴士（十一）｜分层维护 AGENTS.md，写好部署交接文档"
 description: "分享三个 chatgpt 使用小技巧：分层维护 AGENTS.md、为 ai 部署环境保留上下文和交接文档，以及定期 review 并改进项目规则。"
 pubDatetime: 2026-09-18T17:09:41+08:00
 tags: ["chatgpt", "codex", "tips"]

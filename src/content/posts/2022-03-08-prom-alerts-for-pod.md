@@ -1,6 +1,6 @@
 ---
 title: "用于监控pod的alerts"
-description: "最近需要使用prometheus监控kubernetes环境下的一些pod状态，定义了一些alert，分享一下："
+description: "pod 频繁重启、容器异常退出或长时间没准备好，怎么及时发现？分享几条 prometheus 告警规则和触发条件。"
 pubDatetime: 2022-03-08T00:12:05+08:00
 tags: ["kubernetes", "prometheus", "可观测性"]
 ---

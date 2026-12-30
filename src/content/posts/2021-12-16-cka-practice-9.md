@@ -1,6 +1,6 @@
 ---
-title: "cka练习（九）"
-description: "cka/ckad应试指南：从docker到kubernetes完全攻略 ch-11"
+title: "cka练习（九）｜用 Job 并行运行任务，用 CronJob 定时调度"
+description: "用 Job 设置并行度和完成次数，再用 CronJob 定时运行任务，结合 pod 状态和日志检查执行结果。"
 pubDatetime: 2021-12-16T12:12:05+08:00
 tags: ["kubernetes", "cka", "考试认证"]
 ---

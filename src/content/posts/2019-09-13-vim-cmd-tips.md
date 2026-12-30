@@ -1,6 +1,6 @@
 ---
 title: "vim命令tips"
-description: "删除全部"
+description: "几个常用的 vim 快捷键，快速跳到行首、行尾和单词边界，删除光标到行尾的内容或清空整个文件。"
 pubDatetime: 2019-09-13T00:12:05+08:00
 tags: ["最佳实践", "工具"]
 ---

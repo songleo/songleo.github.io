@@ -1,6 +1,6 @@
 ---
 title: "flux学习之gitrepository spec"
-description: "git repo的url。"
+description: "整理 flux 的 GitRepository 配置字段，说明如何指定分支或标签、引用凭证、设置检查间隔和验证签名。"
 pubDatetime: 2024-01-13T00:12:05+08:00
 tags: ["flux", "学习笔记"]
 ---
@@ -68,8 +68,8 @@ spec:
   url: https://github.com/songleo/kubernetes-apps
 ```
 
-自动从 https://github.com/songleo/kubernetes-apps 的main分支同步kubernetes应用配置，每分钟检查一次更新。这样，任何对该git仓库的更改都会被自动应用到关联的kubernetes集群中，实现持续的配置同步和部署自动化。
+示例仓库 `https://github.com/songleo/kubernetes-apps` 已无法公开访问，使用时请将 `spec.url` 换成自己的仓库地址。上面的 GitRepository 每分钟检查一次 main 分支的更新。要把配置应用到 kubernetes 集群，还需要用 Kustomization 等资源引用这个源。
 
 ### ref
 
-- https://fluxcd.io/flux/components/source/api/v1beta2/#source.toolkit.fluxcd.io/v1beta2.GitRepositorySpec
+- https://github.com/fluxcd/source-controller/blob/v1.2.4/api/v1beta2/gitrepository_types.go

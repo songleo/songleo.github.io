@@ -1,0 +1,49 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { ageNotice, readingMinutes } from "@/utils/reading";
+import "@/styles/print.css";
+
+type Props = { post: CollectionEntry<"posts"> };
+const { post } = Astro.props;
+const minutes = readingMinutes(post.body ?? "");
+const notice = ageNotice(post);
+---
+
+<div data-pagefind-ignore class="text-muted-foreground text-sm">
+  <div class="flex min-h-7 flex-wrap items-center gap-x-3">
+    <span data-reading-time={minutes}>阅读约 {minutes} 分钟</span>
+    {
+      minutes >= 5 && (
+        <>
+          <button
+            type="button"
+            hidden
+            data-resume
+            class="text-accent py-1 hover:underline"
+          />
+          <button
+            type="button"
+            hidden
+            data-save-position={`reading:${post.id}`}
+            class="text-accent py-1 hover:underline"
+          >
+            记住进度
+          </button>
+        </>
+      )
+    }
+  </div>
+  {
+    notice && (
+      <p data-age-notice class="border-border mt-2 border-s-2 ps-3">
+        {notice}，实践前请核对所用版本的官方文档。
+      </p>
+    )
+  }
+</div>
+
+<script>
+  import { setupReadingPosition } from "@/utils/readingPosition";
+  setupReadingPosition();
+  document.addEventListener("astro:after-swap", setupReadingPosition);
+</script>

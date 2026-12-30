@@ -20,11 +20,11 @@ const reloadNavigation = { "data-astro-reload": "" };
   page.lastPage > 1 && (
     <nav
       class="mt-auto mb-8 flex justify-center gap-4"
-      role="navigation"
-      aria-label="Pagination Navigation"
+      aria-label={t.a11y.pagination}
     >
       <LinkButton
         disabled={!page.url.prev}
+        rel={page.url.prev ? "prev" : undefined}
         href={page.url.prev as string}
         {...reloadNavigation}
         class:list={["select-none", { "opacity-50": !page.url.prev }]}
@@ -36,6 +36,7 @@ const reloadNavigation = { "data-astro-reload": "" };
       {page.currentPage} / {page.lastPage}
       <LinkButton
         disabled={!page.url.next}
+        rel={page.url.next ? "next" : undefined}
         href={page.url.next as string}
         {...reloadNavigation}
         class:list={["select-none", { "opacity-50": !page.url.next }]}

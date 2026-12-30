@@ -1,6 +1,6 @@
 ---
 title: "flux学习之部署flux ui"
-description: "kubectl kind v0.20.0 docker flux version 2.2.2 $GITHUBUSER $GITHUBTOKEN"
+description: "记录在 kind 集群中部署 weave gitops 的两种方式，交给 flux 自动部署，或用 helm template 自己渲染 yaml 文件。"
 pubDatetime: 2024-01-15T00:12:05+08:00
 tags: ["flux", "部署", "学习笔记"]
 ---
@@ -20,13 +20,13 @@ tags: ["flux", "部署", "学习笔记"]
 ### helm方式
 
 ```
-PASSWORD="admin"
+read -rs -p "Dashboard password: " PASSWORD
 gitops create dashboard ww-gitops \
-  --password=$PASSWORD \
+  --password="$PASSWORD" \
   --export > ./clusters/private-cloud/weave-gitops/weave-gitops-dashboard.yaml
 ```
 
-设置默认登录密码为admin，执行这个命令，会自动生成一个包含helmrepository和helmrelease的yaml文件。将这个文件提交flux管理的git repo，flux会自动部署。
+在 bash 中输入登录密码后，会自动生成一个包含helmrepository和helmrelease的yaml文件。将这个文件提交flux管理的git repo，flux会自动部署。
 
 ```
 git add -A && git commit -m "Add Weave GitOps Dashboard"
@@ -34,7 +34,7 @@ git push
 kubectl port-forward svc/weave-gitops -n flux-system 9001:9001
 ```
 
-最后通过端口转发方式验证，登录flux ui：http://localhost:9001/
+最后通过端口转发方式验证，登录flux ui：`http://localhost:9001/`
 
 ### yaml文件
 

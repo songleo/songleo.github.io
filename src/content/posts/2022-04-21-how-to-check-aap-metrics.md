@@ -1,6 +1,6 @@
 ---
 title: "检查aap的指标数据"
-description: "获取aap controller管理员密码:"
+description: "找到 aap controller 的指标接口，用 curl 请求 /api/v2/metrics/，检查返回的监控数据。"
 pubDatetime: 2022-04-21T00:12:05+08:00
 tags: ["ansible", "可观测性", "自动化"]
 ---

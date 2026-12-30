@@ -7,8 +7,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -26,13 +24,20 @@ jobs:
 
       - name: Install, build, and upload site
         uses: withastro/action@v6
+        env:
+          PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ vars.PUBLIC_GOOGLE_SITE_VERIFICATION }}
         with:
           node-version: "24"
+          # The content store caches rendered Markdown across transformer changes.
+          cache: false
           # pnpm version comes from packageManager in package.json, as in CI.
-          build-cmd: pnpm run lint && pnpm run check:unit && pnpm run format:check && pnpm run build && pnpm run check:content
+          build-cmd: pnpm run lint && pnpm run check:unit && pnpm run format:check && pnpm run build && pnpm run check:content && pnpm run check:e2e
 
   deploy:
     needs: build
+    permissions:
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     environment:
       name: github-pages

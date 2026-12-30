@@ -1,6 +1,7 @@
 export interface UIStrings {
   nav: {
     home: string;
+    topics: string;
     posts: string;
     tags: string;
     about: string;
@@ -17,6 +18,9 @@ export interface UIStrings {
     backToTop: string;
     goBack: string;
     editPage: string;
+    seriesContents: string;
+    contents: string;
+    relatedPosts: string;
     previousPost: string;
     nextPost: string;
   };
@@ -41,6 +45,8 @@ export interface UIStrings {
 
     tagsTitle: string;
     tagsDesc: string;
+    tagFilter: string;
+    tagCount: string;
 
     postsTitle: string;
     postsDesc: string;
@@ -50,8 +56,16 @@ export interface UIStrings {
 
     searchTitle: string;
     searchDesc: string;
+    searchNoScript: string;
+    searchError: string;
+    searching: string;
+    searchCount: string;
+    searchMore: string;
   };
   a11y: {
+    mainNavigation: string;
+    breadcrumb: string;
+    pagination: string;
     skipToContent: string;
     openMenu: string;
     closeMenu: string;

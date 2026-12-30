@@ -1,6 +1,6 @@
 ---
-title: "go技巧分享（一）"
-description: "这是一个系列文章，主要分享go的使用建议和技巧，每次分享3点，希望你能有所收获。"
+title: "go技巧分享（一）｜代码静态检查与编译时传参"
+description: "用 go doc 查文档，用 go vet 找出编译时没发现的格式化输出错误，再通过 -X 选项把编译日期传给程序。"
 pubDatetime: 2018-05-09T00:05:00+08:00
 tags: ["golang", "开发", "最佳实践"]
 ---
@@ -30,7 +30,7 @@ go doc命令会从go代码中提取顶级声明的首行注释以及每个对象
 - go doc package/subpackage：获取子包的文档信息
 - go doc package.function：获取包中函数的文档信息
 
-或者通过godoc，可以生成web版的文档信息，在命令行输入godoc -http=:6060，然后使用浏览器打开[http://localhost:6060](http://localhost:6060)，就可以看到web版的文档信息。
+或者通过godoc，可以生成web版的文档信息，在命令行输入godoc -http=:6060，然后使用浏览器打开`http://localhost:6060`，就可以看到web版的文档信息。
 
 ### 2 检测代码错误
 

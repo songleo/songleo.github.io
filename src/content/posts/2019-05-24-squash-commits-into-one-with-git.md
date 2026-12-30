@@ -1,6 +1,6 @@
 ---
 title: "git将多次提交合并"
-description: "执行git log查看提交记录："
+description: "用 git rebase -i 把最近四次提交合成一次，修改提交说明并检查历史记录，也记下中途放弃或重新编辑合并计划的命令。"
 pubDatetime: 2019-05-24T00:12:05+08:00
 tags: ["git", "学习笔记"]
 ---

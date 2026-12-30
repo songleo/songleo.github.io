@@ -1,6 +1,6 @@
 ---
 title: "如何调试windows的stackdump文件"
-description: "在windows上，通过cygwin编译的c程序在运行时，若有内存错误也会产生类似linux上的core文件，但是该文件一般是以stackdump为后缀的文本文件，且文件提供的信息有限，只包含了程序coredump时函数调用的栈信息，不能像linux一样使用gdb调试。所以，在windows平..."
+description: "cygwin 编译的 c 程序崩溃后，怎样从 stackdump 找到出错位置？对照调用栈里的地址和反汇编结果，定位到一次 free 调用。"
 pubDatetime: 2016-12-29T20:52:32+08:00
 tags: ["windows", "故障排查"]
 ---

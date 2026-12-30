@@ -1,6 +1,6 @@
 ---
 title: "azure application gateway"
-description: "azure application gateway是一个专用的应用程序负载均衡器服务。它在应用程序层即第七层提供各种关键功能，帮助用户在创建、配置、管理和监控他们的应用程序流量路由时有着极大的便利。主要有以下的功能："
+description: "根据请求路径把流量转到不同后端时，azure application gateway 能做些什么？从负载均衡、waf 和 tls 终止谈到配置与成本。"
 pubDatetime: 2023-06-02T00:12:05+08:00
 tags: ["azure", "网络"]
 ---

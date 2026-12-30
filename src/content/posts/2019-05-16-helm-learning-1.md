@@ -1,6 +1,6 @@
 ---
 title: "helm学习（一）"
-description: "helm的主要功能是封装kubernetes应用，并对应用进行版本管理、依赖管理、升级回滚，方便部署kubernetes应用。通过helm部署kubernetes应用时，实际是将templates渲染成kubernetes能识别的yaml格式的资源描述文件。helm采用c/s架构，由helm..."
+description: "从使用 tiller 的 helm 2 说起，梳理 chart、模板和 release 的关系，看看部署应用时配置文件和依赖分别放在哪里。"
 pubDatetime: 2019-05-16T00:12:05+08:00
 tags: ["helm", "学习笔记"]
 ---

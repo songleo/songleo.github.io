@@ -1,6 +1,6 @@
 ---
 title: "kustomize学习"
-description: "通过kustomize使用kustomization文件定制kubernetes对象"
+description: "用 kustomize 从文件或字面值生成 ConfigMap 和 Secret，在其他资源里引用它们，并统一设置名称前缀、标签和注解。"
 pubDatetime: 2021-12-24T00:12:05+08:00
 tags: ["kubernetes", "kustomize", "学习笔记"]
 ---

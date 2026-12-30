@@ -1,6 +1,6 @@
 ---
 title: "kubernetes学习之节点组件"
-description: "最近开始学习kubernetes，于是想把学习到的知识点记录下来，当成自己的学习输出。本文主要介绍kubernetes节点中的相关组件。在kubernetes集群中，存在2种节点，master节点和node节点，master节点主要是管理节点，作为集群管理的入口，负责管理集群。node节点是计..."
+description: "一个 kubernetes 集群有哪些组件？分别看看控制面的 api 服务、调度器、控制器和 etcd，以及工作节点上的 kubelet、kube-proxy 和容器运行时。"
 pubDatetime: 2019-05-06T00:12:05+08:00
 tags: ["kubernetes", "学习笔记", "云原生"]
 ---

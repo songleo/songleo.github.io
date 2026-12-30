@@ -1,6 +1,6 @@
 ---
 title: "aoc sre tips"
-description: "密码正确时候，检查CSRF配置。"
+description: "记录 aap 登录、aks 集群状态、证书有效期和 postgres 连接问题的常用排查命令。"
 pubDatetime: 2024-12-12T00:12:05+08:00
 tags: ["sre", "最佳实践"]
 ---
@@ -14,7 +14,7 @@ python3 aws-saml.py
 aws --profile saml sts get-caller-identity
 
 
-INSTANCE_NAME=cus-25ssli AWS_REGION=us-east-1 make login-to-instance
+INSTANCE_NAME=example-instance AWS_REGION=us-east-1 make login-to-instance
 ```
 
 ## 订阅组件的release信息
@@ -34,10 +34,14 @@ INSTANCE_NAME=cus-25ssli AWS_REGION=us-east-1 make login-to-instance
 az resource update --ids <aks-resource-id>
 ```
 
+<span id="aap-gw修改密码"></span>
+
 ## 修改aap gw admin password
 
+先在当前终端设置好临时环境变量 `NEW_PASSWORD`，用完后执行 `unset NEW_PASSWORD`。
+
 ```
-aap-gateway-manage update_password --username=admin --password=changeme
+aap-gateway-manage update_password --username=admin --password="$NEW_PASSWORD"
 ```
 
 ## aap无法登录
@@ -47,7 +51,7 @@ aap-gateway-manage update_password --username=admin --password=changeme
 ## 从pfx中提取所有证书
 
 ```
-openssl pkcs12 -in ssli.pfx -nokeys -out allcerts.crt -legacy
+openssl pkcs12 -in example.pfx -nokeys -out allcerts.crt -legacy
 ```
 
 ## 查看证书包含的域名
@@ -87,44 +91,38 @@ az network application-gateway show --name applicationgateway --resource-group M
 openssl x509 -in cert.crt -noout -enddate
 ```
 
-## aap gw修改密码
+## 访问 aap managed application
 
-```
-aap-gateway-manage update_password --username=admin --password=password
-```
-
-- 创建的aap managed applicaition会被自动清除，请在managed app上添加以下tag以防被自动删除
+- 创建的aap managed application会被自动清除，请在managed app上添加以下tag以防被自动删除
 
 ```
 expire_on : 20230101
 ```
 
-- 创建的aap managed applicaition的ui url可以在applicationsAAPDeploy deployments中的outputs页面查到
+- 创建的aap managed application的ui url可以在applicationsAAPDeploy deployments中的outputs页面查到
 
-- 创建的aap managed applicaition的访问模式(public/private)可以在applicationsAAPDeploy deployments中的inputs页面查到
+- 创建的aap managed application的访问模式(public/private)可以在applicationsAAPDeploy deployments中的inputs页面查到
 
-- 创建的aap managed applicaition，如果要访问其中的aks，需要创建相应的jump vm，然后才能访问，具体参考该工具：https://github.com/ansible/aap-azurerm/tree/main/tools/utils
-
-- 创建jump vm访问aap
+- 当时需要先创建 jump vm 才能访问应用内的 aks。原脚本所在的仓库已无法公开访问，下面只保留当时的操作记录。
 
 ```
-$ az login -t your.onmicrosoft.com
+$ az login -t "$TENANT_ID"
 $ pwd
-/Users/ssli/share/git/aap-azurerm/tools/utils
+/path/to/project/tools/utils
 $ ./create_jump_vm.py
 ```
 
 - nc连接postgres
 
 ```
-/ # nc -vz ssli-postgres.postgres.database.azure.com 5432
-ssli-postgres.postgres.database.azure.com (10.226.0.4:5432) open
+/ # nc -vz db.example.com 5432
+db.example.com (192.0.2.10:5432) open
 ```
 
 - nc验证dns服务
 
 ```
-nc -vz 1.2.3.4 53
+nc -vz 192.0.2.53 53
 -v：显示更多信息
 -z：只扫描主机和端口，无需建立连接，53端口一般用于dns服务
 ```
@@ -133,9 +131,9 @@ nc -vz 1.2.3.4 53
 
 ```
 $ kubectl run pg-client --image postgres:latest --command -- sleep 3600
-$ k exec -it pg-client -- /bin/sh
-# psql -h ssli-postgres.postgres.database.azure.com -U ssli -d postgres
-Password for user ssli:
+$ kubectl exec -it pg-client -- /bin/sh
+# psql -h db.example.com -U example_user -d postgres
+Password for user example_user:
 psql (15.3 (Debian 15.3-1.pgdg120+1), server 13.10)
 SSL connection (protocol: TLSv1.3, cipher: TLS_AES_256_GCM_SHA384, compression: off)
 Type "help" for help.
@@ -147,23 +145,11 @@ postgres=>
 
 ```
 kubectl run -i --tty --rm debug --image=quay.io/aoc/netshoot:latest --restart=Never -- sh
-host test.com
-```
-
-- adastra tips
-
-```
-source venv/bin/activate
-adastra config set --env production
-adastra customer list
-
-adastra access request cus-xxx
-adastra access status
-adastra access login cus-xxx
+host example.com
 ```
 
 - 验证receptor
 
 ```
-receptorctl --socket /var/run/receptor/receptor.sock ping 10.65.55.57
+receptorctl --socket /var/run/receptor/receptor.sock ping 192.0.2.11
 ```

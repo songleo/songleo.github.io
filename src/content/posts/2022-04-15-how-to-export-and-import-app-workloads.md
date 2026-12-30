@@ -1,6 +1,6 @@
 ---
 title: "导出和导入aap资源"
-description: "获取aap controller管理员密码:"
+description: "使用 awx 命令行工具登录 aap controller，将资源导出为 json 文件，再导入另一个 aap 环境。"
 pubDatetime: 2022-04-15T00:12:05+08:00
 tags: ["ansible", "自动化"]
 ---

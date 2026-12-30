@@ -1,6 +1,6 @@
 ---
 title: "使用external-secrets访问azure keyvault"
-description: "记录oidc issuer url。"
+description: "在 aks 中为 external-secrets 配置托管身份和联合身份凭据，授权读取 azure key vault，再检查集群中生成的 secret。"
 pubDatetime: 2026-01-20T00:12:05+08:00
 tags: ["azure", "external-secrets", "安全"]
 ---

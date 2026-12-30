@@ -1,6 +1,6 @@
 ---
 title: "docker命令tips"
-description: "docker覆盖entrypoint"
+description: "用 docker 覆盖容器入口命令、进入运行中的容器、把文件复制到本机，另外记下批量导出镜像和清理磁盘空间的命令。"
 pubDatetime: 2019-09-12T00:12:05+08:00
 tags: ["docker", "最佳实践", "工具", "云原生"]
 ---

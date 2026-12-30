@@ -34,7 +34,13 @@ const backUrl = config.features.showBackButton
       document.querySelector("#main-content");
     const backUrl = mainContent?.dataset?.backurl;
     if (backUrl) {
-      rememberBackUrl(backUrl + window.location.search);
+      const remember = () =>
+        rememberBackUrl(
+          backUrl + window.location.search + window.location.hash
+        );
+      remember();
+      // ClientRouter can change the fragment via pushState without a hashchange.
+      mainContent.addEventListener("click", remember);
     }
   });
 </script>

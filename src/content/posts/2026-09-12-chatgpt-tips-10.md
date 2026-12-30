@@ -1,5 +1,5 @@
 ---
-title: "chatgpt小贴士（十）"
+title: "chatgpt小贴士（十）｜把调试过程写成 runbook"
 description: "分享三个 chatgpt 使用小技巧：将调试过程整理成 runbook、用环境清单简化登录和检查，以及用 goal mode 按明确的验收标准推进任务。"
 pubDatetime: 2026-09-12T00:12:05+08:00
 tags: ["chatgpt", "codex", "tips"]

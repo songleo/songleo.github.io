@@ -1,6 +1,6 @@
 ---
 title: "常见cronjob时间例子"
-description: "查看cronjob"
+description: "记录查看和编辑定时任务的命令，列举每隔几分钟、每天午夜、每周和每月运行一次的 cron 表达式。"
 pubDatetime: 2023-03-22T00:12:05+08:00
 tags: ["职场", "最佳实践"]
 ---

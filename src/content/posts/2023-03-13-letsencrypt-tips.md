@@ -1,6 +1,6 @@
 ---
 title: "let’s encrypt使用tips"
-description: "在域名提供商处添加a记录指向public ip，才能通过域名访问web"
+description: "在 azure 上用自定义域名时怎样配置 dns？记录用 certbot 和 azure dns 插件申请通配符证书、查看和验证证书的步骤。"
 pubDatetime: 2023-03-13T00:12:05+08:00
 tags: ["安全", "最佳实践"]
 ---
@@ -20,7 +20,7 @@ certbot certonly \
     --preferred-challenges dns \
     --noninteractive \
     --agree-tos \
-    --email ssli@redhat.com \
+    --email user@example.com \
     --domains reborncodinglife.com \
     --dns-azure-config /root/azure.ini
 ```

@@ -1,5 +1,9 @@
 @plugin "@tailwindcss/typography";
 
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 @layer base {
   /* ===== Override default Tailwind Typography styles ===== */
   .app-prose {
@@ -57,6 +61,25 @@
 
     figcaption {
       @apply opacity-75;
+    }
+
+    [data-table-scroll] {
+      @apply my-6 max-w-full overflow-x-auto overscroll-x-contain focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dashed;
+
+      table {
+        @apply my-0;
+
+        th,
+        td {
+          @apply min-w-24;
+        }
+      }
+    }
+
+    /* Extend the hit target without covering the first line of code. */
+    .copy-code::before {
+      content: "";
+      @apply absolute inset-x-0 -top-3 bottom-0;
     }
 
     table {

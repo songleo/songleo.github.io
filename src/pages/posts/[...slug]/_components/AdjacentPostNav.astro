@@ -26,12 +26,12 @@ const t = useTranslations(locale);
     prevPost && (
       <a
         href={getPostUrl(prevPost.id, prevPost.filePath, locale)}
-        class="flex w-full gap-1 hover:opacity-75"
+        class="flex w-full gap-1 hover:underline"
       >
         <IconArrowLeft class="inline-block flex-none rtl:rotate-180" />
         <div>
           <span>{t.post.previousPost}</span>
-          <div class="text-accent/85 text-sm">{prevPost.title}</div>
+          <div class="text-accent text-sm">{prevPost.title}</div>
         </div>
       </a>
     )
@@ -40,11 +40,11 @@ const t = useTranslations(locale);
     nextPost && (
       <a
         href={getPostUrl(nextPost.id, nextPost.filePath, locale)}
-        class="flex w-full justify-end gap-1 text-end hover:opacity-75 sm:col-start-2"
+        class="flex w-full justify-end gap-1 text-end hover:underline sm:col-start-2"
       >
         <div>
           <span>{t.post.nextPost}</span>
-          <div class="text-accent/85 text-sm">{nextPost.title}</div>
+          <div class="text-accent text-sm">{nextPost.title}</div>
         </div>
         <IconArrowRight class="inline-block flex-none rtl:rotate-180" />
       </a>

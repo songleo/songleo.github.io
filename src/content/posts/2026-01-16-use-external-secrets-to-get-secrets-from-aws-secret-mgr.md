@@ -1,6 +1,6 @@
 ---
 title: "使用external-secrets访问aws secrets manager"
-description: "在安装 external-secrets 并创建 clustersecretstore 后，状态一直不是 ready，日志中出现了以下的错误："
+description: "external-secrets 访问 aws secrets manager 时，ClusterSecretStore 一直没就绪。沿着服务账号、oidc 和 iam 角色的授权关系逐项排查。"
 pubDatetime: 2026-01-15T00:12:05+08:00
 tags: ["aws", "external-secrets", "安全"]
 ---

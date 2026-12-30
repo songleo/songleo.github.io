@@ -1,6 +1,6 @@
 ---
 title: "github repo添加lint工具"
-description: "lint工具在软件开发中发挥着重要作用。它们能自动检查源代码中的错误、可疑的构造、风格问题以及可能的bug。这对于保持代码质量、提高代码可读性和维护性至关重要。特别是在团队协作的项目中，lint工具可以帮助维持一致的编码标准，减少代码审查中的常规错误检查工作。本文将介绍如何通过github a..."
+description: "在 github actions 中给 shell 脚本和 yaml 文件加上 lint 检查，配置触发条件和自定义规则，提交后验证工作流。"
 pubDatetime: 2024-01-23T00:12:05+08:00
 tags: ["git", "工具"]
 ---
@@ -58,8 +58,8 @@ jobs:
 
 具体action配置参考：
 
-- https://github.com/songleo/private-cloud/blob/main/.github/workflows/shell-lint.yml
-- https://github.com/songleo/private-cloud/blob/main/.github/workflows/yaml-lint.yml
+- [shell-lint.yml](https://github.com/songleo/private-cloud/blob/95c0f7646de1913be110c30dba85ffb6f54419f9/.github/workflows/shell-lint.yml)
+- [yaml-lint.yml](https://github.com/songleo/private-cloud/blob/95c0f7646de1913be110c30dba85ffb6f54419f9/.github/workflows/yaml-lint.yml)
 
 ### 参考
 

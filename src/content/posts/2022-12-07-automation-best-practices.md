@@ -1,6 +1,6 @@
 ---
 title: "automation best practices"
-description: "一定要有备份的习惯，就算手动修改一个文件，也要先备份再修改"
+description: "自动化脚本一旦写错，影响可能波及很多机器。把备份、代码审查、最小权限、变量检查和分批执行列成一份操作清单。"
 pubDatetime: 2022-12-07T00:12:05+08:00
 tags: ["自动化", "最佳实践"]
 ---

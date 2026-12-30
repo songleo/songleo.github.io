@@ -1,6 +1,6 @@
 ---
 title: "常用命令tips"
-description: "curl命令只需返回状态码"
+description: "记录几条日常排查问题用到的命令，包括用 curl 只查看状态码、验证集群网络和查询数据库活动连接数。"
 pubDatetime: 2023-12-27T00:12:05+08:00
 tags: ["最佳实践", "工具"]
 ---

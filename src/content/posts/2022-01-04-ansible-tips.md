@@ -1,6 +1,6 @@
 ---
 title: "ansible使用tips"
-description: "all表示所有host"
+description: "整理 ansible 主机分组、模块调用、文件加密和查看 facts 的常用命令，记录如何试运行 playbook。"
 pubDatetime: 2022-01-04T00:12:05+08:00
 tags: ["ansible", "自动化", "最佳实践"]
 ---

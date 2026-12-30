@@ -1,6 +1,6 @@
 ---
-title: "cka练习（七）"
-description: "cka/ckad应试指南：从docker到kubernetes完全攻略 ch-15"
+title: "cka练习（七）｜用 LimitRange 和 ResourceQuota 限制资源"
+description: "在命名空间中定义 Role，用 LimitRange 和 ResourceQuota 设置资源限制，再给 deployment 指定服务账号。"
 pubDatetime: 2021-12-13T12:12:05+08:00
 tags: ["kubernetes", "cka", "考试认证"]
 ---
@@ -9,7 +9,7 @@ $ cat <<EOF | kubectl apply -f -
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  namespace: ssli
+  namespace: demo  # 换成已创建的命名空间
   name: role1
 rules:
 - apiGroups: [""] # "" indicates the core API group

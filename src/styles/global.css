@@ -9,7 +9,10 @@
   * {
     @apply border-border outline-accent/75;
     scrollbar-width: auto;
-    scrollbar-color: var(--color-muted) transparent;
+    scrollbar-color: var(--color-muted-foreground) transparent;
+  }
+  main {
+    overflow-wrap: anywhere;
   }
   a,
   button,

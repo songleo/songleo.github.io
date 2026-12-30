@@ -1,6 +1,6 @@
 ---
 title: "flux学习之helmrelease spec"
-description: "定义需要安装的chart。"
+description: "整理 flux 的 HelmRelease 配置字段，说明如何指定 chart、目标命名空间、资源依赖、同步间隔和超时时间。"
 pubDatetime: 2024-03-12T00:12:05+08:00
 tags: ["flux", "helm", "学习笔记"]
 ---
@@ -106,4 +106,4 @@ spec:
 
 ### ref
 
-- https://fluxcd.io/flux/components/helm/api/v2beta2/#helm.toolkit.fluxcd.io/v2beta2.HelmReleaseSpec
+- https://github.com/fluxcd/helm-controller/blob/v0.37.4/api/v2beta2/helmrelease_types.go

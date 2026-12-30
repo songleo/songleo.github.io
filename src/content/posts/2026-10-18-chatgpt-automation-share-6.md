@@ -1,5 +1,5 @@
 ---
-title: "chatgpt定时任务分享（六）"
+title: "chatgpt定时任务分享（六）｜额度重置前提醒与 codex 博客精读"
 description: "分享三个我设置的 chatgpt 定时任务：每周额度重置前提醒、每周 codex 官方博客中文精读，以及 chatgpt pro 充值提醒。"
 pubDatetime: 2026-10-18T10:06:47+08:00
 tags: ["chatgpt", "codex", "automation"]

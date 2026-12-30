@@ -13,6 +13,7 @@ function setupScrollProgress(): void {
 
   const controller = new AbortController();
   let frame = 0;
+  let wasVisible: boolean | undefined;
 
   function update(): void {
     frame = 0;
@@ -29,6 +30,8 @@ function setupScrollProgress(): void {
     );
 
     const visible = progress > 0.3;
+    if (visible === wasVisible) return;
+    wasVisible = visible;
     container!.classList.toggle("opacity-100", visible);
     container!.classList.toggle("translate-y-0", visible);
     container!.classList.toggle("opacity-0", !visible);
@@ -40,6 +43,12 @@ function setupScrollProgress(): void {
     if (!frame) frame = requestAnimationFrame(update);
   }
 
+  // Recalculate when images load or expandable sections change article height.
+  const observer =
+    typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(scheduleUpdate)
+      : undefined;
+  observer?.observe(document.body);
   const options = { passive: true, signal: controller.signal };
   document.addEventListener("scroll", scheduleUpdate, options);
   window.addEventListener("resize", scheduleUpdate, options);
@@ -50,6 +59,7 @@ function setupScrollProgress(): void {
   );
 
   cleanup = () => {
+    observer?.disconnect();
     controller.abort();
     cancelAnimationFrame(frame);
     cleanup = undefined;

@@ -1,6 +1,6 @@
 ---
 title: "在kind中部署metrics-server"
-description: "你会发现不work，需要在metrics-server的deployment中args部分添加一行- --kubelet-insecure-tls，让kubelet忽略tls证书验证，这样才能正常工作。"
+description: "在本地 kind 集群安装 metrics-server 后，为什么拿不到资源指标？记录 kubelet 证书校验问题、测试环境的临时处理和验证方法。"
 pubDatetime: 2024-01-09T00:12:05+08:00
 tags: ["kubernetes", "可观测性", "部署"]
 ---

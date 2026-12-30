@@ -1,6 +1,6 @@
 ---
 title: "k8s多租户学习"
-description: "为每个租户创建独立namespace，并创建相应的resourcequota和limitrange限制资源使用。"
+description: "多个租户共用 kubernetes 时，怎样隔离资源、权限、网络和节点？从命名空间和配额讲到虚拟集群与独立集群。"
 pubDatetime: 2026-05-10T00:12:05+08:00
 tags: ["kubernetes", "最佳实践", "学习笔记", "云原生"]
 ---

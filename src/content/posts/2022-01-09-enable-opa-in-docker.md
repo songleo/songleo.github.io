@@ -1,6 +1,6 @@
 ---
 title: "在docker上启用open policy agent"
-description: "docker可以启用很多插件，这里主要介绍opa插件，用于做策略控制。"
+description: "给 docker 安装 opa 插件，用 rego 写一条策略，验证禁用 seccomp 的容器是否会被拒绝启动。"
 pubDatetime: 2022-01-09T00:12:05+08:00
 tags: ["docker", "安全", "agents"]
 ---

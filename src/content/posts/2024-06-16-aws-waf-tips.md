@@ -1,6 +1,6 @@
 ---
 title: "aws waf tips"
-description: "aws waf tips"
+description: "使用 aws cli 创建、查询和删除 waf web acl，记录相关的权限配置命令。"
 pubDatetime: 2024-06-16T00:12:05+08:00
 tags: ["aws", "最佳实践"]
 ---
@@ -32,8 +32,10 @@ aws wafv2 get-web-acl --name ${CLUSTER_NAME}-waf --scope REGIONAL --id ID
 
 ### 获取权限
 
+将 `ROLE_ARN` 设为已获授权的角色 ARN。以下命令的输出含临时凭据，请勿保存到日志或提交到 git。
+
 ```
-aws sts assume-role --role-arn "arn:aws:iam::123456789012:role/example-role" --role-session-name AWSCLI-Session
+aws sts assume-role --role-arn "$ROLE_ARN" --role-session-name demo-session
 
 export AWS_ACCESS_KEY_ID=RoleAccessKeyID
 export AWS_SECRET_ACCESS_KEY=RoleSecretKey

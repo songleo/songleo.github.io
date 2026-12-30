@@ -1,6 +1,6 @@
 ---
 title: "scrum master随笔"
-description: "之前在我们squad担任过一段时间的scrum master，于是想把当scrum master期间的一些职责和想法记录下来，当然不同的组织有不同的scrum文化和方式，这里仅供参考："
+description: "当 scrum master 时，我怎么组织每日站会、跟进看板上的阻塞问题，以及安排每轮迭代的计划、演示和回顾会议。"
 pubDatetime: 2021-12-31T12:12:05+08:00
 tags: ["工作流", "随笔"]
 ---

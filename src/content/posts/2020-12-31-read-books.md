@@ -1,6 +1,6 @@
 ---
 title: "2020年阅读书单"
-description: "prometheus监控实战 2020-03-15"
+description: "这一年读了《prometheus监控实战》和《深入浅出prometheus》，从监控实践读到原理和源码，另外还读了《开放式组织》。"
 pubDatetime: 2020-12-31T20:04:01+08:00
 tags: ["读书", "个人成长"]
 ---

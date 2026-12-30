@@ -1,6 +1,6 @@
 ---
 title: "go获取机器的mac地址和ip"
-description: "开发中常需要获取机器的mac地址或者ip，本文通过go获取机器上所有mac地址和ip，详细代码如下："
+description: "用 go 遍历网卡，读取 mac 地址和 ip，对比示例程序在 linux 和 windows 上的输出，看看哪些地方需要分平台处理。"
 pubDatetime: 2016-05-20T23:44:32+08:00
 tags: ["golang", "macos", "网络"]
 ---

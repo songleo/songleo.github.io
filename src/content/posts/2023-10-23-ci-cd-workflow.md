@@ -1,6 +1,6 @@
 ---
 title: "ci/cd工作流"
-description: "工作中一直使用ci/cd自动测试和集成部署，所以想花点时间记录下ci/cd的工作流，权当梳理下知识点。"
+description: "跟着一次代码提交看 ci/cd 怎样运转，从开发分支和 pr 的自动检查，到镜像测试、推送仓库和部署到 kubernetes。"
 pubDatetime: 2023-10-23T00:12:05+08:00
 tags: ["ci/cd", "职场", "工作流"]
 ---

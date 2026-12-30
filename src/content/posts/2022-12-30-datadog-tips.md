@@ -1,6 +1,6 @@
 ---
 title: "datadog使用tips"
-description: "检查agent配置"
+description: "用 helm 安装 datadog agent，检查配置和日志，并配置 agent 采集 prometheus 指标。"
 pubDatetime: 2022-12-30T00:12:05+08:00
 tags: ["可观测性", "最佳实践"]
 ---

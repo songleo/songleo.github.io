@@ -1,6 +1,6 @@
 ---
 title: "在rosa部署alb和waf"
-description: "在rosa部署alb和waf"
+description: "在 rosa 集群中配置网络标签和权限，部署 aws load balancer operator，用示例应用验证 alb 和 waf 的配置。"
 pubDatetime: 2024-05-11T00:12:05+08:00
 tags: ["openshift", "aws", "部署"]
 ---

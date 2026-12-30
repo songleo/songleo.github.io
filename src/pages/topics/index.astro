@@ -1,0 +1,99 @@
+---
+import { getCollection } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import ReadingShelf from "@/components/ReadingShelf.astro";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import { getSeries } from "@/utils/series";
+import { getTopics } from "@/utils/topics";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+const posts = await getCollection("posts");
+const topics = getTopics(posts);
+const series = getSeries(posts);
+const description =
+  "按主题和系列查找文章，从 AI 工程、云原生和编程实践，读到工作与生活中的思考。";
+---
+
+<Layout
+  title={`${t.nav.topics} | ${config.site.title}`}
+  description={description}
+>
+  <Header />
+  <Breadcrumb />
+  <Main pageTitle={t.nav.topics} pageDesc={description}>
+    <nav
+      aria-label="知识库导航"
+      class="text-accent mb-8 flex flex-wrap gap-x-6 gap-y-2 underline-offset-4"
+    >
+      <a href="#subjects" class="hover:underline">按主题浏览</a>
+      <a href="#series" class="hover:underline">系列阅读</a>
+      <a href="#reading-shelf" data-shelf-link hidden class="hover:underline"
+        >我的收藏</a
+      >
+    </nav>
+    <section aria-labelledby="subjects">
+      <h2 id="subjects" class="text-2xl font-semibold">按主题浏览</h2>
+      <ul class="mt-4 grid gap-x-8 sm:grid-cols-2">
+        {
+          topics.map(topic => (
+            <li class="border-border border-t py-5">
+              <a
+                href={getRelativeLocaleUrl(locale, `topics/${topic.slug}/`)}
+                class="group block"
+              >
+                <div class="flex items-center gap-2">
+                  <h3 class="text-accent text-lg font-semibold underline-offset-4 group-hover:underline">
+                    {topic.title}
+                  </h3>
+                  <span class="text-muted-foreground ms-auto text-sm tabular-nums">
+                    {topic.count} 篇
+                  </span>
+                  <IconArrowRight
+                    aria-hidden="true"
+                    class="text-accent size-4"
+                  />
+                </div>
+                <p class="mt-2 text-sm leading-6">{topic.description}</p>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+    <section class="mt-6 mb-8" aria-labelledby="series">
+      <h2 id="series" class="mb-4 text-2xl font-semibold">系列阅读</h2>
+      <ul class="divide-border divide-y">
+        {
+          series.map(item => (
+            <li>
+              <a
+                href={getRelativeLocaleUrl(locale, `series/${item.slug}/`)}
+                class="group flex items-start justify-between gap-4 py-4"
+              >
+                <div>
+                  <h3 class="text-accent font-medium underline-offset-4 group-hover:underline">
+                    {item.title}
+                  </h3>
+                  <p class="mt-1 text-sm leading-6">{item.description}</p>
+                </div>
+                <span class="text-muted-foreground shrink-0 text-sm tabular-nums">
+                  {item.posts.length} 篇
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+    <ReadingShelf />
+  </Main>
+  <Footer />
+</Layout>

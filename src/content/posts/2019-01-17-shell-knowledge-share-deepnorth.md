@@ -1,6 +1,6 @@
 ---
 title: "shell相关知识分享"
-description: "cdpkg cdpython cdmatching cdsched cdd cdm cds"
+description: "从快速切换目录、缩短 git 和 docker 命令，到编译运行代码、自动安装和卸载，整理日常用到的 shell 别名、函数和快捷键。"
 pubDatetime: 2019-01-17T00:12:05+08:00
 tags: ["shell", "学习笔记"]
 ---
@@ -74,4 +74,4 @@ tags: ["shell", "学习笔记"]
 ### 9 附录
 
 - shell技巧分享：https://www.jianshu.com/c/b16afef15196
-- 我的bash配置：https://github.com/songleo/bashrc/blob/master/my_bashrc.sh
+- 我的bash配置原地址 `https://github.com/songleo/bashrc/blob/master/my_bashrc.sh` 已无法公开访问。

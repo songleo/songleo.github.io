@@ -1,6 +1,6 @@
 ---
-title: "cka练习（八）"
-description: "cka/ckad应试指南：从docker到kubernetes完全攻略 ch-12"
+title: "cka练习（八）｜kube-dns 后端查询与 NodePort 服务配置"
+description: "查看 kube-dns 服务及其后端 pod，再创建一个 deployment，用 NodePort 类型的 service 暴露应用并查看端口。"
 pubDatetime: 2021-12-15T12:12:05+08:00
 tags: ["kubernetes", "cka", "考试认证"]
 ---

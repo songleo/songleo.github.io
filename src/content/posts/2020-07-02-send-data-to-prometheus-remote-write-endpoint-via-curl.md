@@ -1,6 +1,6 @@
 ---
 title: "使用curl命令给prometheus remote write endpoint发送数据"
-description: "以下代码是我参考prometheus官方给出的remote write adapter修改的："
+description: "启动一个 remote write adapter，用 curl 发送压缩后的指标数据，检查接收端能否正确解析。"
 pubDatetime: 2020-07-02T12:12:05+08:00
 tags: ["prometheus", "可观测性"]
 ---

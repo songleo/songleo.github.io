@@ -1,5 +1,5 @@
 ---
-title: "chatgpt小贴士（十五）"
+title: "chatgpt小贴士（十五）｜为 codex 设置最小范围的审批规则"
 description: "分享三个 codex 权限小技巧：保留沙箱、用小范围 rules 减少重复审批，以及离线测试规则和命令变体。"
 pubDatetime: 2026-10-02T09:03:00+08:00
 tags: ["chatgpt", "codex", "tips"]

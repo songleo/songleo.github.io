@@ -1,6 +1,6 @@
 ---
 title: "配置pod的存活探针"
-description: "存活探针（livenessProbe）主要功能是确定何时重启容器，yaml文件如下："
+description: "用检查文件是否存在的命令作为存活探针，删除文件让探针失败，再看 pod 事件和重启次数，了解 kubelet 何时重启容器。"
 pubDatetime: 2019-08-30T20:04:01+08:00
 tags: ["kubernetes", "学习笔记"]
 ---

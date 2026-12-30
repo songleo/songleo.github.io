@@ -1,0 +1,115 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import config from "@/config";
+import { getPostUrl } from "@/utils/getPostPaths";
+
+type Props = { post?: CollectionEntry<"posts"> };
+const { post } = Astro.props;
+const locale = Astro.currentLocale ?? config.site.lang;
+---
+
+{
+  post ? (
+    <div data-pagefind-ignore class="ms-auto text-end text-sm print:hidden">
+      <span data-save-controls hidden class="whitespace-nowrap">
+        <button
+          type="button"
+          data-save-post={getPostUrl(post.id, post.filePath, locale).replace(
+            /\/?$/,
+            "/"
+          )}
+          data-post-title={post.data.title}
+          aria-label="收藏此文"
+          aria-pressed="false"
+          class="text-accent -my-2 inline-flex min-h-10 min-w-10 items-center justify-center gap-1 align-middle underline-offset-4 hover:underline aria-pressed:[&>svg]:fill-current"
+        >
+          <svg
+            aria-hidden="true"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linejoin="round"
+          >
+            <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z" />
+          </svg>
+          <span data-save-label class="max-sm:sr-only">
+            收藏
+          </span>
+        </button>
+        <a
+          hidden
+          data-shelf-link
+          class="ms-2 align-middle underline underline-offset-4"
+          href={`${getRelativeLocaleUrl(locale, "topics/")}#reading-shelf`}
+        >
+          我的收藏
+        </a>
+      </span>
+      <span role="status" data-shelf-status />
+    </div>
+  ) : (
+    <details
+      id="reading-shelf"
+      data-pagefind-ignore
+      class="border-border my-8 border-t pt-3 print:hidden"
+    >
+      <summary class="text-accent cursor-pointer py-2 text-lg font-medium">
+        我的收藏与阅读记录
+      </summary>
+      <noscript>启用 JavaScript 后，才能使用本机收藏与阅读记录。</noscript>
+      <p role="status" data-shelf-status class="text-sm" />
+      <div data-shelf-controls hidden>
+        <p class="text-muted-foreground text-sm">
+          只在当前浏览器保存文章标题和链接，最多收藏 100 篇。
+        </p>
+        <h3 class="mt-5 font-semibold" tabindex="-1">
+          我的收藏
+        </h3>
+        <ul data-saved-list class="divide-border divide-y" />
+        <h3 class="mt-5 font-semibold" tabindex="-1">
+          阅读记录
+        </h3>
+        <label class="inline-flex cursor-pointer items-center gap-2 py-2">
+          <input
+            type="checkbox"
+            data-history-toggle
+            class="accent-accent size-4"
+          />
+          记住最近读过的 30 篇文章
+        </label>
+        <p class="text-muted-foreground text-sm">
+          关闭时会删除阅读记录，保留收藏。长文的续读进度可在对应文章中清除。
+        </p>
+        <ul data-recent-list class="divide-border mt-2 divide-y" />
+        <button
+          type="button"
+          hidden
+          data-clear-history
+          class="text-accent py-2 text-sm hover:underline"
+        >
+          清空阅读记录
+        </button>
+        <template data-shelf-row>
+          <li class="flex items-baseline justify-between gap-4">
+            <a class="text-accent py-2 wrap-anywhere underline-offset-4 hover:underline" />
+            <button
+              type="button"
+              class="shrink-0 py-2 text-sm underline-offset-4 hover:underline"
+            >
+              移除
+            </button>
+          </li>
+        </template>
+      </div>
+    </details>
+  )
+}
+
+<script>
+  import { setupReadingShelf } from "@/scripts/readingShelf";
+  setupReadingShelf();
+</script>

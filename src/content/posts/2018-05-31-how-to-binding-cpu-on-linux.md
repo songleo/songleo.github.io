@@ -1,6 +1,6 @@
 ---
 title: "linux应用如何进行cpu绑定"
-description: "所谓cpu绑定，其实就是对进程或线程设置相应的cpu亲和力（affinity），确保进程或线程只会在设置了相应标志位的cpu上运行，进而提高应用对cpu的使用效率。如果应用可以在多个cpu上运行，操作系统会在cpu之间频繁切换应用，引起cpu缓存失效，降低缓存的命中率，导致cpu的使用效率下降..."
+description: "为什么进程在不同 cpu 之间切换会影响缓存命中率？用 taskset 查看进程的 cpu 亲和力，并把它绑定到指定的 cpu。"
 pubDatetime: 2018-05-31T00:05:00+08:00
 tags: ["linux", "学习笔记"]
 ---

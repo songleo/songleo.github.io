@@ -1,6 +1,6 @@
 ---
-title: "cka练习（十二）"
-description: "cka/ckad应试指南：从docker到kubernetes完全攻略 ch-8"
+title: "cka练习（十二）｜nginx 扩容与版本回滚"
+description: "给 nginx 的 deployment 扩容并更新镜像，用 kubectl rollout 查看发布历史，回滚到指定版本后检查 pod 状态。"
 pubDatetime: 2021-12-17T00:12:05+08:00
 tags: ["kubernetes", "cka", "考试认证"]
 ---

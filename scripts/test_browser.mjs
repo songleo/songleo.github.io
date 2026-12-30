@@ -83,118 +83,278 @@ function runScript(environment, path) {
   const { outputText } = ts.transpileModule(source, {
     compilerOptions: {
       target: ts.ScriptTarget.ES2022,
-      module: ts.ModuleKind.None,
+      module: ts.ModuleKind.ESNext,
     },
   });
   vm.runInContext(outputText, environment.context);
 }
 
-function loadSearch(environment, rememberBackUrl, PagefindUI) {
+function loadSearch(search, sessionStorage) {
+  const env = browser();
+  const input = Object.assign(new Element(), { maxLength: 200 });
+  const form = Object.assign(new Element(), {
+    hidden: true,
+    isConnected: true,
+    dataset: {
+      module: "/pagefind/pagefind.js",
+      searching: "正在搜索",
+      retry: "重试",
+      empty: "没有结果",
+      error: "加载失败",
+    },
+  });
+  const status = new Element();
+  const year = new Element();
+  const tag = new Element();
+  env.elements.set("#search-year", year);
+  env.elements.set("#search-tag", tag);
+  env.elements.set("#pagefind-search", form);
+  env.elements.set("#search-input", input);
+  env.elements.set("#search-status", status);
+  class SearchNode extends Element {
+    children = [];
+    dataset = {};
+    constructor(name) {
+      super();
+      this.name = name;
+    }
+    get childElementCount() {
+      return this.children.length;
+    }
+    append(...nodes) {
+      this.children.push(...nodes);
+    }
+    replaceChildren(...nodes) {
+      this.children = nodes;
+    }
+    querySelector() {
+      return this.children[0];
+    }
+    querySelectorAll() {
+      return this.children.map(item => item.children[0]);
+    }
+    focus() {
+      env.document.activeElement = this;
+    }
+  }
+  env.document.createElement = name => new SearchNode(name);
+  const list = new SearchNode("ul");
+  env.elements.set("#search-results", list);
+  env.elements.set("#search-more", new Element());
+  const returns = [];
+  const state = { marker: "preserve-router-state" };
+  const location = { href: "https://example.com/search/?sort=date#q=astro" };
+  let timer;
+  Object.assign(env.window, {
+    location,
+    setTimeout(callback) {
+      timer = callback;
+    },
+    clearTimeout() {
+      timer = undefined;
+    },
+  });
+  Object.assign(env.context, {
+    URL,
+    URLSearchParams,
+    sessionStorage,
+    history: {
+      state,
+      replaceState(nextState, _, url) {
+        assert.equal(nextState, state);
+        location.href = url;
+      },
+    },
+    exports: {},
+    require: id => {
+      if (id === "@/utils/backUrl")
+        return { rememberBackUrl: url => returns.push(url) };
+      if (id === "@/i18n/format")
+        return { tplStr: (_, { count }) => String(count) };
+      if (id === form.dataset.module) return { search };
+      throw new Error(`Unexpected import: ${id}`);
+    },
+  });
   const page = readFileSync(
     new URL("../src/pages/search.astro", import.meta.url),
     "utf8"
   );
   const source = page.match(/<script>([\s\S]*?)<\/script>/)[1];
-  const { outputText } = ts.transpileModule(
-    source.replaceAll("import.meta.env.DEV", "false"),
-    {
-      compilerOptions: {
-        target: ts.ScriptTarget.ES2022,
-        module: ts.ModuleKind.CommonJS,
-      },
-    }
-  );
-  Object.assign(environment.context, {
-    URLSearchParams,
-    exports: {},
-    require: id => {
-      if (id === "@/utils/backUrl") return { rememberBackUrl };
-      if (id === "@pagefind/default-ui") return { PagefindUI };
-      throw new Error(`Unexpected import: ${id}`);
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: {
+      target: ts.ScriptTarget.ES2022,
+      module: ts.ModuleKind.CommonJS,
     },
   });
-  vm.runInContext(outputText, environment.context);
+  vm.runInContext(outputText, env.context);
+  return {
+    ...env,
+    input,
+    year,
+    tag,
+    list,
+    status,
+    location,
+    returns,
+    run: () => timer?.(),
+  };
 }
 
-test("search clearing accepts button clicks and keeps return URLs in sync", async () => {
-  const env = browser();
-  const input = new Element();
-  input.value = "astro";
-  const clear = new Element();
-  const search = new Element();
-  Object.assign(search, {
-    dataset: { bundlePath: "/pagefind/", backurl: "/search/" },
-    isConnected: true,
-    querySelector: () => null,
-  });
-  env.elements.set("#pagefind-search", search);
-  env.elements.set(".pagefind-ui__search-input", input);
-  env.elements.set(".pagefind-ui__search-clear", clear);
-  const idle = [];
-  env.window.location = { pathname: "/search/", search: "?q=astro&sort=date" };
-  env.window.requestIdleCallback = callback => idle.push(callback);
-  const urls = [];
-  const returns = [];
-  const state = { marker: "preserve-router-state" };
-  env.context.history = {
-    state,
-    replaceState: (nextState, _, url) => {
-      assert.equal(nextState, state);
-      urls.push(url);
-    },
-  };
-  let processTerm;
-  class PagefindUI {
-    constructor(options) {
-      processTerm = options.processTerm;
-    }
-    triggerSearch(term) {
-      processTerm(term);
-    }
-  }
-  loadSearch(env, url => returns.push(url), PagefindUI);
-  await idle.shift()();
-  assert.equal(urls.at(-1), "/search/?q=astro&sort=date");
-  // A button has no input value; this used to throw when reading e.target.value.
-  clear.dispatchEvent(new Event("click"));
-  assert.equal(urls.at(-1), "/search/?sort=date");
-  assert.equal(returns.at(-1), "/search/?sort=date");
-  processTerm(""); // A delayed search callback must not resurrect q=.
-  assert.equal(urls.at(-1), "/search/?sort=date");
-  processTerm("new term");
-  assert.equal(urls.at(-1), "/search/?sort=date&q=new+term");
-  input.value = "";
-  input.dispatchEvent(new Event("input"));
-  assert.equal(urls.at(-1), "/search/?sort=date");
+test("search restores and clears private fragments without sending terms in the query", async () => {
+  const env = loadSearch(async () => ({ results: [] }));
+  assert.equal(env.input.value, "astro");
+  env.input.value = "容器 网络";
+  env.input.dispatchEvent(new Event("input"));
+  await env.run();
+  const url = new URL(env.location.href);
+  assert.equal(url.search, "?sort=date");
+  assert.equal(new URLSearchParams(url.hash.slice(1)).get("q"), "容器 网络");
+  assert.equal(env.returns.at(-1), url.href);
+  assert.equal(env.status.textContent, "没有结果");
+  env.input.value = "";
+  env.input.dispatchEvent(new Event("input"));
+  assert.equal(env.location.href, "https://example.com/search/?sort=date");
+  assert.equal(env.returns.at(-1), env.location.href);
+  assert.equal(env.status.textContent, "");
 });
 
-test("deferred search initialization stops after navigation or prior initialization", async () => {
-  for (const existingForm of [false, true]) {
-    const env = browser();
-    const search = new Element();
-    Object.assign(search, {
-      dataset: { bundlePath: "/pagefind/" },
-      isConnected: true,
-      querySelector: () => (existingForm ? new Element() : null),
+test("an exact title outranks body results without loading extra fragments", async () => {
+  const loaded = [];
+  const titles = [
+    "年度回顾",
+    "我的阅读时间",
+    "读书笔记",
+    "读书 2",
+    "读书 3",
+    "读书 4",
+    "读书 5",
+    "读书 6",
+    "我的书单",
+  ];
+  const results = titles.map((title, index) => ({
+    matchedMetaFields: [1, 8].includes(index) ? ["title"] : undefined,
+    data: async () => {
+      loaded.push(index);
+      return { url: `/posts/${index}/`, meta: { title }, excerpt: "" };
+    },
+  }));
+  const env = loadSearch(async () => ({ results }));
+  env.input.value = "我的书单";
+  env.input.dispatchEvent(new Event("input"));
+  await env.run();
+  const shown = env.list.children.map(item => item.children[0].textContent);
+  assert.deepEqual(shown.slice(0, 3), ["我的书单", "我的阅读时间", "年度回顾"]);
+  assert.equal(loaded.length, 8);
+});
+
+test("returning to an expanded search restores the selected link only for the same URL", async () => {
+  const url = "https://example.com/search/?sort=date#q=astro";
+  for (const saved of [url, url + "other"]) {
+    const results = Array.from({ length: 20 }, (_, index) => ({
+      data: async () => ({
+        url: `/posts/${index}/`,
+        meta: { title: String(index) },
+        excerpt: "",
+      }),
+    }));
+    // A previously missing result may now have moved the selected link.
+    let position = JSON.stringify({
+      url: saved,
+      count: 16,
+      index: 9,
+      target: "/posts/10/",
     });
-    env.elements.set("#pagefind-search", search);
-    env.window.location = { pathname: "/search/", search: "" };
-    const idle = [];
-    env.window.requestIdleCallback = callback => idle.push(callback);
-    let initializations = 0;
-    loadSearch(
-      env,
-      () => {},
-      class {
-        constructor() {
-          initializations++;
-        }
-      }
+    const env = loadSearch(async () => ({ results }), {
+      getItem: () => position,
+      removeItem: () => {
+        position = null;
+      },
+    });
+    await env.run();
+    assert.equal(position, null);
+    assert.equal(env.list.childElementCount, saved === url ? 16 : 8);
+    assert.equal(
+      env.document.activeElement?.href,
+      saved === url ? "/posts/10/" : undefined
     );
-    if (!existingForm) search.isConnected = false;
-    await idle.shift()();
-    assert.equal(initializations, 0);
   }
+});
+
+test("year and tag filters combine in the fragment, with or without a query", async () => {
+  const calls = [];
+  const env = loadSearch(async (term, { filters }) => {
+    calls.push([term, { ...filters }]);
+    return { results: [] };
+  });
+  env.year.value = "2019";
+  env.tag.value = "网络";
+  env.tag.dispatchEvent(new Event("change"));
+  await env.run();
+  assert.deepEqual(calls[0], ["astro", { year: "2019", tag: "网络" }]);
+  env.input.value = "";
+  env.input.dispatchEvent(new Event("input"));
+  await env.run();
+  assert.deepEqual(calls[1], [null, { year: "2019", tag: "网络" }]);
+  const url = new URL(env.location.href);
+  assert.equal(url.search, "?sort=date");
+  env.tag.value = env.year.value = "";
+  env.window.dispatchEvent(new Event("hashchange"));
+  assert.equal(env.year.value, "2019");
+  assert.equal(env.tag.value, "网络");
+});
+
+test("retry only reloads the failed fragment, preserving slots, focus and safe marks", async () => {
+  const loaded = [];
+  const results = Array.from({ length: 10 }, (_, index) => ({
+    data: async () => {
+      loaded.push(index);
+      if (index === 0 && loaded.length === 1) throw new Error("offline");
+      return {
+        url: `/posts/${index}/`,
+        meta: { title: index === 2 ? "astro" : String(index) },
+        excerpt: "&lt;img&gt;<mark>astro</mark><script>bad</script>",
+      };
+    },
+  }));
+  const env = loadSearch(async () => ({ results }));
+  await env.run();
+  const items = env.list.children;
+  assert.equal(items.length, 8);
+  assert.equal(items[0].children[0].textContent, "astro");
+  const summary = items[0].children[1];
+  assert.equal(summary.children[0], "<img>");
+  assert.equal(summary.children[1].name, "mark");
+  assert.equal(summary.children[1].textContent, "astro");
+  assert.equal(summary.children[2], "<script>bad</script>");
+  const retry = items[1].children[0];
+  assert.equal(retry.name, "button");
+  env.elements.get("#search-more").dispatchEvent(new Event("click"));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(items.length, 10);
+  assert.equal(env.document.activeElement.href, "/posts/8/");
+  retry.dispatchEvent(new Event("click"));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(env.document.activeElement.href, "/posts/0/");
+  assert.equal(items[1].children[0].href, "/posts/0/");
+  assert.deepEqual(loaded, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0]);
+});
+
+test("search reports failures and ignores stale responses after clearing or navigation", async () => {
+  const env = loadSearch(async () => {
+    throw new Error("Index offline");
+  });
+  await env.run();
+  assert.equal(env.status.textContent, "加载失败");
+  env.input.dispatchEvent(new Event("input"));
+  const pending = env.run();
+  env.input.value = "";
+  env.input.dispatchEvent(new Event("input"));
+  await pending;
+  assert.equal(env.status.textContent, "");
+  env.input.value = "another";
+  env.input.dispatchEvent(new Event("input"));
+  env.document.dispatchEvent(new Event("astro:before-swap"));
+  assert.equal(env.run(), undefined);
 });
 
 test("scroll progress initializes restored positions and clamps edge cases", () => {
@@ -300,12 +460,9 @@ test("inline and interactive theme initialization reject invalid stored values",
 
 test("copy buttons report success and permission failures without unhandled rejections", async () => {
   const source = readFileSync(
-    new URL("../src/pages/posts/[...slug]/index.astro", import.meta.url),
+    new URL("../src/scripts/article.js", import.meta.url),
     "utf8"
   );
-  const start = source.indexOf("  function attachCopyButtons()");
-  const end = source.indexOf("  attachCopyButtons();", start);
-  assert.ok(start >= 0 && end > start);
   for (const rejected of [false, true]) {
     const copied = [];
     const timers = [];
@@ -320,8 +477,10 @@ test("copy buttons report success and permission failures without unhandled reje
       parentNode: { insertBefore() {} },
     };
     const context = vm.createContext({
-      document: {
-        querySelectorAll: () => [block],
+      document: Object.assign(new EventTarget(), {
+        getElementById: () => ({ querySelector: () => null }),
+        querySelectorAll: selector =>
+          selector === "#article pre" ? [block] : [],
         createElement: () => ({
           style: {},
           setAttribute() {},
@@ -330,8 +489,7 @@ test("copy buttons report success and permission failures without unhandled reje
             this[name] = callback;
           },
         }),
-      },
-      getComputedStyle: () => ({ getPropertyValue: () => "" }),
+      }),
       navigator: {
         clipboard: {
           async writeText(text) {
@@ -342,10 +500,8 @@ test("copy buttons report success and permission failures without unhandled reje
       },
       setTimeout: callback => timers.push(callback),
     });
-    vm.runInContext(
-      source.slice(start, end) + "attachCopyButtons(); attachCopyButtons();",
-      context
-    );
+    vm.runInContext(source, context);
+    context.document.dispatchEvent(new Event("astro:after-swap"));
     assert.equal(buttons.length, 1);
     const button = buttons[0];
     await button.click();

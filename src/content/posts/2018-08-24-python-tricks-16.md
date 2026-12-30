@@ -1,6 +1,6 @@
 ---
-title: "python技巧分享（十六）"
-description: "这是一个系列文章，主要分享python的使用建议和技巧，每次分享3点，希望你能有所收获。"
+title: "python技巧分享（十六）｜编写单元测试与读取配置文件"
+description: "给加法函数编写多组单元测试，用 ConfigParser 分段读取配置文件，再比较类方法、静态方法和实例方法的调用方式。"
 pubDatetime: 2018-08-24T00:12:05+08:00
 tags: ["python", "开发", "最佳实践"]
 ---
@@ -111,7 +111,7 @@ job = ps
 id = 2
 ```
 
-借助ConfigParser模块，可以很方便实现配置文件的解析。由示例中可以看到，使用ConfigParser解析配置文件demo.conf，并按不同的配置段打印配置信息。ConfigParser模块还有很多有用功能，感兴趣可以看看，具体可以参考：https://docs.python.org/2/library/configparser.html。
+借助ConfigParser模块，可以很方便实现配置文件的解析。由示例中可以看到，使用ConfigParser解析配置文件demo.conf，并按不同的配置段打印配置信息。ConfigParser模块还有很多有用功能，感兴趣可以看看，具体可以参考：<https://docs.python.org/2/library/configparser.html>。
 
 ### 3 类的三种方法
 

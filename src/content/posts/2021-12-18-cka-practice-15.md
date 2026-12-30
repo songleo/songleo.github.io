@@ -1,6 +1,6 @@
 ---
-title: "cka练习（十五）"
-description: "cka/ckad应试指南：从docker到kubernetes完全攻略 ch-5"
+title: "cka练习（十五）｜按标签查找 pod，查看多容器日志"
+description: "按标签查找 pod，按 cpu 使用量给节点排序，查看多容器 pod 的日志，再从 kubelet 配置查找静态 pod 的清单目录。"
 pubDatetime: 2021-12-18T00:12:05+08:00
 tags: ["kubernetes", "cka", "考试认证"]
 ---

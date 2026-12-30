@@ -1,6 +1,6 @@
 ---
 title: "在kind中通过nodeport访问应用"
-description: "在kind中通过nodeport访问应用"
+description: "创建 kind 集群时配置 extraPortMappings，再部署 NodePort 类型的 service，验证能否从宿主机访问应用。"
 pubDatetime: 2021-11-17T12:12:05+08:00
 tags: ["kubernetes", "学习笔记"]
 ---

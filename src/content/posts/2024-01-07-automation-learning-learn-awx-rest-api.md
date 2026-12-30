@@ -1,6 +1,6 @@
 ---
 title: "自动化学习之awx rest api"
-description: "查看api版本信息"
+description: "通过 awx rest api 查看系统状态和作业列表，启动作业、获取运行输出并同步项目。"
 pubDatetime: 2024-01-07T00:12:05+08:00
 tags: ["ansible", "自动化", "学习笔记"]
 ---

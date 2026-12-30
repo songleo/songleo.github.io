@@ -1,6 +1,6 @@
 ---
 title: "go获取windows的hostid"
-description: "在类unix系统中可以通过hostid命令获取到一个十六进制数，称为hostid，在大多数情况下可以作为该机器的唯一标识符。例如在我的ubuntu系统上执行如下："
+description: "从 unix 的 hostid 命令说起，用 go 在 windows 上根据 ip 地址计算 hostid，并观察机器有多个 ip 时的输出。"
 pubDatetime: 2016-05-19T23:44:32+08:00
 tags: ["golang", "windows"]
 ---

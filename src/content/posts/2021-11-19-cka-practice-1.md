@@ -1,6 +1,6 @@
 ---
-title: "cka练习（一）"
-description: "名字为web 重启策略为always 容器端口80映射到物理机8080 物理机/web目录挂载到容器/usr/share/nginx/html 在容器/usr/share/nginx/html目录中创建index.html，内容为hello docker"
+title: "cka练习（一）｜导出 nginx 镜像与配置容器端口映射"
+description: "给 nginx 镜像打标签并导出，再启动带端口映射和目录挂载的容器，修改首页后通过浏览器验证，最后清理容器和镜像。"
 pubDatetime: 2021-11-19T12:12:05+08:00
 tags: ["kubernetes", "cka", "考试认证"]
 ---

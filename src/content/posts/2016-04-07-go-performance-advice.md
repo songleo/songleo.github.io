@@ -1,6 +1,6 @@
 ---
 title: "go语言性能建议"
-description: "最近为了学习go语言，花了点时间翻译《the way to go》这本书相关章节："
+description: "从字符串拼接、带缓冲的通道到切片和映射，整理翻译《the way to go》时学到的几条性能优化建议。"
 pubDatetime: 2016-04-07T21:40:32+08:00
 tags: ["golang", "最佳实践"]
 ---

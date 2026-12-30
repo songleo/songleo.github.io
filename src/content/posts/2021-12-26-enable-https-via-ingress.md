@@ -1,6 +1,6 @@
 ---
 title: "在ingress中启用https"
-description: "创建一个nginx deployment并修改了默认页面 /usr/share/nginx/html/index.html为hello nginx，这里先通过http方式创建ingress："
+description: "先通过 ingress 访问 nginx 示例页面，再配置自签名证书启用 https，验证访问时看到的证书是否与配置一致。"
 pubDatetime: 2021-12-26T00:12:05+08:00
 tags: ["kubernetes", "安全"]
 ---

@@ -1,5 +1,5 @@
 ---
-title: "chatgpt小贴士（二十）"
+title: "chatgpt小贴士（二十）｜让两个 codex 任务直接交接"
 description: "分享三个 chatgpt 使用小技巧：让两个任务直接交接与反馈、按实际效果调整定时任务，以及用 ai 持续改进自己的 ai 工作流。"
 pubDatetime: 2026-10-24T12:10:00+08:00
 tags: ["chatgpt", "codex", "tips"]

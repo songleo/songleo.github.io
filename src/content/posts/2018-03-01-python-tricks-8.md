@@ -1,6 +1,6 @@
 ---
-title: "python技巧分享（八）"
-description: "这是一个系列文章，主要分享python的使用建议和技巧，每次分享3点，希望你能有所收获。"
+title: "python技巧分享（八）｜安装指定版本的包与启动临时文件服务器"
+description: "用 pip 安装指定版本的包，通过 python -m 运行 timeit 模块，以及如何用一条命令启动临时文件服务器。"
 pubDatetime: 2018-03-01T00:05:00+08:00
 tags: ["python", "开发", "最佳实践"]
 ---
@@ -62,8 +62,8 @@ $ python -m timeit -s 'import time' -n 1 'time.sleep(0.88)'
 ### 3 python快速启动一个web服务器
 
 ```
-root@master:conf$ python -m SimpleHTTPServer 8080
+$ python -m SimpleHTTPServer 8080
 Serving HTTP on 0.0.0.0 port 8080 ...
 ```
 
-在本机浏览器中输入[http://localhost:8080/](http://localhost:8080/)，会看到命令启动路径下的所有文件及目录，单击文件可以直接下载，很适合用于将目录分享出去，供其他人访问。
+在本机浏览器中输入`http://localhost:8080/`，会看到命令启动路径下的所有文件及目录，单击文件可以直接下载，很适合用于将目录分享出去，供其他人访问。

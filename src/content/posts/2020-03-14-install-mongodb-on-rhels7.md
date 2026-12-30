@@ -1,6 +1,6 @@
 ---
 title: "在rhels7安装mongodb"
-description: "这里会分别安装以下包："
+description: "在 rhel 7 上添加 yum 源，安装 mongodb 4.2，启动服务并测试连接，最后记录卸载步骤。"
 pubDatetime: 2020-03-13T12:12:05+08:00
 tags: ["linux", "数据库", "部署"]
 ---

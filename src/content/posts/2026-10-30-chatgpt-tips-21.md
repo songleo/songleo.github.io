@@ -1,5 +1,5 @@
 ---
-title: "chatgpt小贴士（二十一）"
+title: "chatgpt小贴士（二十一）｜让 skill 持续改进，备份常用配置"
 description: "分享三个 chatgpt 使用小技巧：让 skill 根据执行经验持续改进、备份常用配置，以及定期 review 本地 AGENTS.md。"
 pubDatetime: 2026-10-30T22:00:00+08:00
 tags: ["chatgpt", "codex", "tips"]

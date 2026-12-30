@@ -1,6 +1,6 @@
 ---
-title: "python技巧分享（五）"
-description: "这是一个系列文章，主要分享python的使用建议和技巧，每次分享3点，希望你能有所收获。"
+title: "python技巧分享（五）｜用 pydoc 查文档，用 pyinstaller 打包脚本"
+description: "在命令行用 pydoc 查文档，用 pyinstaller 把脚本打包成独立的可执行文件，用 autopep8 格式化代码。"
 pubDatetime: 2018-01-31T22:59:00+08:00
 tags: ["python", "开发", "最佳实践"]
 ---
@@ -55,7 +55,7 @@ root@master:dist$ ./hello_world
 hello, world!
 ```
 
-我解释下上面命令行，首先使用python直接运行需要编译成独立二进制文件的hello_world.py，程序正常打印hello, world!，然后使用pip安装pyinstaller，通过pyinstaller将hello_world.py打包成独立的二进制文件，然后进入当前目录下的dist目录，运行打包成功的二进制文件hello_world，程序正常打印hello, world!。除了pyinstaller，还有其他工具可以实现类似功能，比如[py2exe](https://www.py2exe.org/)和[cx_Freeze](https://anthony-tuininga.github.io/cx_Freeze/)，如果感兴趣，可以看看。
+我解释下上面命令行，首先使用python直接运行需要编译成独立二进制文件的hello_world.py，程序正常打印hello, world!，然后使用pip安装pyinstaller，通过pyinstaller将hello_world.py打包成独立的二进制文件，然后进入当前目录下的dist目录，运行打包成功的二进制文件hello_world，程序正常打印hello, world!。除了pyinstaller，还有其他工具可以实现类似功能，比如[py2exe](https://www.py2exe.org/)和[cx_Freeze](https://github.com/marcelotduarte/cx_Freeze)，如果感兴趣，可以看看。
 
 ### 3 如何自动格式化python代码
 
@@ -151,4 +151,4 @@ Only actual code should be reindented.
 
 ```
 
-可以看到，经过autopep8格式化后的python代码更易读，也符合python的代码风格，这里的示例代码使用autopep8官方例子，详情请戳[https://pypi.python.org/pypi/autopep8](https://pypi.python.org/pypi/autopep8)。
+可以看到，经过autopep8格式化后的python代码更易读，也符合python的代码风格，这里的示例代码使用autopep8官方例子，详情请戳[https://pypi.org/project/autopep8/](https://pypi.org/project/autopep8/)。

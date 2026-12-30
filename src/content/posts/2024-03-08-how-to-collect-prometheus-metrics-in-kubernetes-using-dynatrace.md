@@ -1,6 +1,6 @@
 ---
 title: "如何在kubernetes使用dynatrace收集prometheus指标"
-description: "需要确保kubernetes集群已经被dynatrace监控，即已经安装了dynatrace组件比如activegate、oneagent等。"
+description: "以 external-secrets 为例，找到应用的 prometheus 指标端点，通过端口转发验证数据，再用 kubernetes service 暴露给 dynatrace 采集。"
 pubDatetime: 2024-03-08T00:12:05+08:00
 tags: ["kubernetes", "prometheus", "dynatrace", "可观测性"]
 ---

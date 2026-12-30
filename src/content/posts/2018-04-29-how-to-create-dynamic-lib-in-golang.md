@@ -1,6 +1,6 @@
 ---
 title: "go语言动态库的编译和使用"
-description: "本文主要介绍go语言动态库的编译和使用方法，以linux平台为例，windows平台步骤一样，具体环境如下："
+description: "在 linux 上先把 go 标准库和示例包编译成动态库，再让主程序使用这些动态库完成编译。"
 pubDatetime: 2018-04-29T13:06:00+08:00
 tags: ["golang", "开发"]
 ---

@@ -1,6 +1,6 @@
 ---
 title: "使用grafana访问ocp4.3的prometheus"
-description: "ocp4.3自带了prometheus和grafana，默认在openshift-monitoring namespace下面，但是用户不能修改openshift-monitoring namespace下的资源，比如你无法修改系统自带的grafana的dashboard。如果你修改了相应的资..."
+description: "想自定义 openshift 4.3 的监控面板，可以单独安装 grafana，配置 rbac 权限并把集群自带的 prometheus 接成数据源。"
 pubDatetime: 2020-03-23T12:12:05+08:00
 tags: ["openshift", "prometheus", "grafana", "可观测性"]
 ---
@@ -8,21 +8,21 @@ ocp4.3自带了prometheus和grafana，默认在openshift-monitoring namespace下
 
 ### 安装grafana
 
-先创建相应的project：
+以下使用 `demo-monitoring` 作为示例项目，请把域名换成实际的 route 地址。先创建相应的 project：
 
 ```
-# oc new-project ssli-monitoring
-# oc project ssli-monitoring
+# oc new-project demo-monitoring
+# oc project demo-monitoring
 ```
 
-进入ocp的dashboard，在project ssli-monitoring下安装grafana operator，然后创建grafana实例，在创建grafana实例的yaml中，记住相应的用户名和密码，后面登录grafana使用，创建grafana的yaml如下：
+进入ocp的dashboard，在project demo-monitoring下安装grafana operator，然后创建grafana实例，在创建grafana实例的yaml中，记住相应的用户名和密码，后面登录grafana使用，创建grafana的yaml如下：
 
 ```
 apiVersion: integreatly.org/v1alpha1
 kind: Grafana
 metadata:
-  name: ssli-grafana
-  namespace: ssli-monitoring
+  name: demo-grafana
+  namespace: demo-monitoring
 spec:
   ingress:
     enabled: true
@@ -55,10 +55,10 @@ grafana-deployment-64f8b9cdd9-6g88f   1/1     Running   0          72s
 grafana-operator-66d7f554d5-xgrjp     1/1     Running   0          2m44s
 # oc get grafana
 NAME           AGE
-ssli-grafana   82s
+demo-grafana   82s
 # oc get route
 NAME            HOST/PORT                                                      PATH   SERVICES          PORT      TERMINATION   WILDCARD
-grafana-route   grafana-route-ssli-monitoring.apps.ssli-ocp1.os.fyre.ibm.com          grafana-service   grafana   edge          None
+grafana-route   grafana-route-demo-monitoring.apps.cluster.example.com          grafana-service   grafana   edge          None
 #
 ```
 
@@ -67,7 +67,7 @@ grafana-route   grafana-route-ssli-monitoring.apps.ssli-ocp1.os.fyre.ibm.com    
 要访问ocp自带的prometheus数据，我们需要配置相应的认证信息，首先创建serviceaccount：
 
 ```
-# oc create serviceaccount grafana -n ssli-monitoring
+# oc create serviceaccount grafana -n demo-monitoring
 serviceaccount/grafana created
 ```
 
@@ -76,13 +76,13 @@ serviceaccount/grafana created
 ```
 # oc create clusterrolebinding grafana-cluster-monitoring-view \
   --clusterrole=cluster-monitoring-view \
-  --serviceaccount=ssli-monitoring:grafana
+  --serviceaccount=demo-monitoring:grafana
 ```
 
 获取serviceaccount的token：
 
 ```
-# oc sa get-token grafana -n ssli-monitoring
+# oc sa get-token grafana -n demo-monitoring
 eyJh...S9WeA
 ```
 
@@ -95,15 +95,15 @@ apiVersion: v1
 kind: Secret
 metadata:
   name: openshift-monitoring-grafana-datasource
-  namespace: ssli-monitoring
+  namespace: demo-monitoring
 stringData:
-  ssli-datasources.yaml: |
+  demo-datasources.yaml: |
     apiVersion: 1
     datasources:
     - name: "openshift-monitoring-datasource"
       type: prometheus
       access: proxy
-      url: "https://prometheus-k8s-openshift-monitoring.apps.ssli-ocp1.os.fyre.ibm.com"
+      url: "https://prometheus-k8s-openshift-monitoring.apps.cluster.example.com"
       basicAuth: false
       withCredentials: false
       isDefault: false
@@ -125,7 +125,7 @@ stringData:
 创建secret，并将secret挂载到grafana的pod中，如下：
 
 ```
-root@ssli-ocp1-inf:grafana$ oc apply -f secret.yaml
+$ oc apply -f secret.yaml
 secret/openshift-monitoring-grafana-datasource created
 
 ```
@@ -134,12 +134,12 @@ secret/openshift-monitoring-grafana-datasource created
 
 
 ```
-            - name: ssli-grafana-datasources
+            - name: demo-grafana-datasources
               mountPath: /etc/grafana/provisioning/datasources
 
 ...
 
-        - name: ssli-grafana-datasources
+        - name: demo-grafana-datasources
           secret:
             secretName: openshift-monitoring-grafana-datasource
             defaultMode: 420
@@ -148,9 +148,9 @@ secret/openshift-monitoring-grafana-datasource created
 待grafana的pod重启完毕，访问grafana的dashboard，使用以下命令获取grafana的dashboard的url：
 
 ```
-# oc get route -n ssli-monitoring
+# oc get route -n demo-monitoring
 NAME            HOST/PORT                                                      PATH   SERVICES          PORT      TERMINATION   WILDCARD
-grafana-route   grafana-route-ssli-monitoring.apps.ssli-ocp1.os.fyre.ibm.com          grafana-service   grafana   edge          None
+grafana-route   grafana-route-demo-monitoring.apps.cluster.example.com          grafana-service   grafana   edge          None
 ```
 
 登录是使用创建grafana时指定的用户名和密码，默认如下：

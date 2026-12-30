@@ -1,6 +1,6 @@
 ---
 title: "缩写词提示"
-description: "AAP (Ansible Automation Platform) AKS (Azure Kubernetes Service) ARO (Azure Red Hat OpenShift) EKS (Amazon Elastic Kubernetes Service)"
+description: "aks、aro、eks 和 gke 分别指什么？把工作中常见的云服务、容器平台和存储相关缩写与英文全称列在一起，方便查找。"
 pubDatetime: 2022-03-09T00:12:05+08:00
 tags: ["最佳实践", "学习笔记"]
 ---
